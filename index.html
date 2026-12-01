@@ -135,7 +135,6 @@
 
     <!-- 2. 互動抱抱＋專屬貼紙表情＋TOP 10 簽到榜 -->
     <section class="sticker-card p-4 space-y-4 relative">
-      <!-- 按鈕＋即時反應小貼紙 -->
       <div class="relative">
         <div id="hugParticles" class="absolute inset-0 pointer-events-none overflow-visible"></div>
 
@@ -299,7 +298,7 @@
       </div>
     </section>
 
-    <!-- 4. 接下來會去哪裡（串接 Google 試算表＋自動過期）＋ 展會守則 -->
+    <!-- 4. 接下來會去哪裡（直接讀取 Google 試算表 CSV＋過期自動隱藏）＋ 展會守則 -->
     <section class="sticker-card p-5 relative space-y-4">
       <!-- 右上角裝飾貼紙：使用你的貼圖 2 -->
       <img src="孟孟委託貼圖2.png"
@@ -341,41 +340,23 @@
     import { getDatabase, ref, onValue, runTransaction } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
     // ==========================================
-    // 【設定區 1】Google 試算表 CSV 網址（貼上後就會自動抓你的試算表！）
+    // 【設定區 1】Google 試算表 CSV 公開網址
     // ==========================================
-    const GOOGLE_SHEET_CSV_URL = "";
-
-    // 如果還沒貼試算表網址，會先顯示這組範例行程（超過 endDate 自動隱藏）
-    const FALLBACK_EVENTS = [
-      {
-        title: "高雄毛毛外拍小聚（範例）",
-        startDate: "2026-12-19",
-        endDate: "2026-12-19",
-        location: "高雄流行音樂中心",
-        tag: "毛毛出沒"
-      },
-      {
-        title: "新年獸聚活動（範例）",
-        startDate: "2027-01-16",
-        endDate: "2027-01-17",
-        location: "待公布",
-        tag: "預計參加"
-      }
-    ];
+    const GOOGLE_SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTlxEIYCrSDgN507ngbPKZ9qa-xBrOz2gKKUxkivE0Z5lTH654YU_gbMzBgNx_ksZnYfL9HoW9qS_kG/pub?output=csv";
 
     // ==========================================
-    // 【設定區 2】你的 12 張專屬貼圖檔名與 Firebase 網址
+    // 【設定區 2】專屬貼圖總張數（17 張）與 Firebase 網址
     // ==========================================
     const STICKER_FILES = Array.from({ length: 17 }, (_, i) => `孟孟委託貼圖${i + 1}.png`);
     const FIREBASE_DATABASE_URL = "https://dragon-203c7-default-rtdb.firebaseio.com/";
 
-    // --- 簡易 CSV 解析器（支援欄位內逗號與引號） ---
+    // --- CSV 解析器 ---
     function parseCSV(text) {
       const rows = [];
       let row = [];
       let field = '';
       let inQuotes = false;
-      const clean = text.replace(/^\uFEFF/, ''); // 移除 UTF-8 BOM
+      const clean = text.replace(/^\uFEFF/, '');
 
       for (let i = 0; i < clean.length; i++) {
         const ch = clean[i];
@@ -476,8 +457,9 @@
     }
 
     async function loadEvents() {
+      const container = document.getElementById('eventList');
       if (!GOOGLE_SHEET_CSV_URL.trim()) {
-        renderEventCards(FALLBACK_EVENTS);
+        renderEventCards([]);
         return;
       }
       try {
@@ -485,7 +467,6 @@
         if (!res.ok) throw new Error('HTTP ' + res.status);
         const csvText = await res.text();
         const rows = parseCSV(csvText);
-        // 略過第 1 列標題列：活動名稱, 開始日期, 結束日期, 地點, 標籤
         const parsed = rows.slice(1)
           .filter(r => r[0] && r[1])
           .map(r => ({
@@ -493,12 +474,16 @@
             startDate: r[1],
             endDate: r[2] || r[1],
             location: r[3] || '地點待公布',
-            tag: r[4] || '出沒預告'
+            tag: r[4] || '毛毛出沒'
           }));
         renderEventCards(parsed);
       } catch (err) {
-        console.error('讀取 Google 試算表失敗，改用備用行程：', err);
-        renderEventCards(FALLBACK_EVENTS);
+        console.error('讀取 Google 試算表失敗：', err);
+        container.innerHTML = `
+          <div class="text-center py-4 px-3 bg-[#F8FAFF] rounded-2xl border-2 border-dashed border-[#CBD5E1] text-xs font-bold text-slate-500">
+            行程表暫時無法連線，請稍後再重新整理。
+          </div>
+        `;
       }
     }
     loadEvents();
