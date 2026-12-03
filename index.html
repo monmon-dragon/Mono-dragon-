@@ -41,6 +41,26 @@
       transform: translateY(3px);
       box-shadow: 0 1px 0 #1E3A8A;
     }
+    /* 隱藏橫向滑動容器（完全不露餡） */
+    .secret-slider {
+      display: flex;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-behavior: smooth;
+      scrollbar-width: none; /* Firefox */
+      -ms-overflow-style: none; /* IE/Edge */
+      padding-bottom: 5px; /* 預留立體陰影空間避免被裁切 */
+      margin-bottom: -5px;
+    }
+    .secret-slider::-webkit-scrollbar {
+      display: none; /* Chrome / Safari */
+    }
+    .secret-slide-item {
+      flex: 0 0 100%;
+      width: 100%;
+      scroll-snap-align: start;
+      scroll-snap-stop: always;
+    }
     /* 主抱抱按鈕 */
     .hug-btn {
       background: #2563EB;
@@ -279,22 +299,46 @@
           <span class="font-en font-black text-[#1E3A8A] text-base group-hover:translate-x-0.5 transition-transform">›</span>
         </a>
 
-        <!-- X (Twitter) -->
-        <a href="https://x.com/monodragon_0412?s=11" target="_blank" rel="noopener noreferrer"
-           class="sticker-link p-3.5 flex items-center justify-between group">
-          <div class="flex items-center gap-3.5">
-            <div class="w-11 h-11 rounded-xl bg-[#0F172A] border-2 border-[#0F172A] text-white flex items-center justify-center shrink-0">
-              <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24">
-                <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
-              </svg>
+        <!-- X (Twitter)：外觀完全看不出來，往左滑動才會出現「裏推（騙人的）」 -->
+        <div id="secretXSlider" class="secret-slider">
+          <!-- 第 1 張：正常 X 本體 -->
+          <a href="https://x.com/monodragon_0412?s=11" target="_blank" rel="noopener noreferrer"
+             class="secret-slide-item sticker-link p-3.5 flex items-center justify-between group">
+            <div class="flex items-center gap-3.5">
+              <div class="w-11 h-11 rounded-xl bg-[#0F172A] border-2 border-[#0F172A] text-white flex items-center justify-center shrink-0">
+                <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24">
+                  <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+                </svg>
+              </div>
+              <div>
+                <div class="font-black text-[15px] text-[#0F2B5C]">X (Twitter)</div>
+                <div class="text-xs text-slate-500">@monodragon_0412 · 獸展紀錄與返圖</div>
+              </div>
             </div>
-            <div>
-              <div class="font-black text-[15px] text-[#0F2B5C]">X (Twitter)</div>
-              <div class="text-xs text-slate-500">@monodragon_0412 · 獸展紀錄與返圖</div>
+            <span class="font-en font-black text-[#1E3A8A] text-base group-hover:translate-x-0.5 transition-transform">›</span>
+          </a>
+
+          <!-- 第 2 張：隱藏裏推（騙人的） -->
+          <button type="button"
+                  id="fakeSecretXBtn"
+                  class="secret-slide-item sticker-link p-3.5 flex items-center justify-between text-left cursor-pointer bg-[#FFF1F2] hover:bg-[#FFE4E6]">
+            <div class="flex items-center gap-3.5">
+              <div class="w-11 h-11 rounded-xl bg-[#E11D48] border-2 border-[#881337] text-white flex items-center justify-center shrink-0 relative">
+                <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24">
+                  <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+                </svg>
+              </div>
+              <div>
+                <div class="font-black text-[15px] text-[#881337] flex items-center gap-1.5">
+                  <span>X 裏推帳號</span>
+                  <span class="text-[10px] font-black bg-[#E11D48] text-white px-1.5 py-0.5 rounded-md">18+ 禁區？</span>
+                </div>
+                <div id="fakeSecretSubtext" class="text-xs font-bold text-[#BE123C]">@monodragon_secret · 點擊解鎖隱藏內容</div>
+              </div>
             </div>
-          </div>
-          <span class="font-en font-black text-[#1E3A8A] text-base group-hover:translate-x-0.5 transition-transform">›</span>
-        </a>
+            <span class="font-en font-black text-[#E11D48] text-base">›</span>
+          </button>
+        </div>
       </div>
     </section>
 
@@ -329,6 +373,28 @@
 
   </main>
 
+  <!-- 騙人裏推被抓包的小彈窗 -->
+  <div id="prankModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs px-5">
+    <div class="sticker-card max-w-xs w-full p-5 text-center space-y-3 relative">
+      <img src="孟孟委託貼圖3.png"
+           alt="抓包貼圖"
+           onerror="this.style.display='none'"
+           class="die-cut-sticker w-24 h-24 mx-auto object-contain -mt-2" />
+      <div class="inline-block bg-[#FFE4E6] text-[#BE123C] text-[11px] font-black px-2.5 py-0.5 rounded-full">
+        抓到偷滑的人了！
+      </div>
+      <h3 class="text-lg font-black text-[#0F2B5C]">騙你的啦～哪有什麼裏推！</h3>
+      <p class="text-xs text-slate-600 leading-relaxed font-medium">
+        這裡只有一隻喜歡抱抱跟貼貼的純情深藍小龍！<br>既然被抓包了，快回去按一下龍龍抱抱吧！
+      </p>
+      <button id="closePrankBtn"
+              type="button"
+              class="hug-btn w-full py-2.5 text-white font-black text-xs cursor-pointer">
+        好啦乖乖回去按抱抱
+      </button>
+    </div>
+  </div>
+
   <!-- 頁尾 -->
   <footer class="mt-9 text-center font-en text-xs font-bold text-slate-400">
     © 2026 孟孟 MonMon
@@ -349,6 +415,31 @@
     // ==========================================
     const STICKER_FILES = Array.from({ length: 17 }, (_, i) => `孟孟委託貼圖${i + 1}.png`);
     const FIREBASE_DATABASE_URL = "https://dragon-203c7-default-rtdb.firebaseio.com/";
+
+    // --- 隱藏裏推（騙人彩蛋）互動 ---
+    const secretXSlider = document.getElementById('secretXSlider');
+    const fakeSecretXBtn = document.getElementById('fakeSecretXBtn');
+    const prankModal = document.getElementById('prankModal');
+    const closePrankBtn = document.getElementById('closePrankBtn');
+
+    fakeSecretXBtn.addEventListener('click', () => {
+      prankModal.classList.remove('hidden');
+      prankModal.classList.add('flex');
+    });
+
+    closePrankBtn.addEventListener('click', () => {
+      prankModal.classList.add('hidden');
+      prankModal.classList.remove('flex');
+      secretXSlider.scrollTo({ left: 0, behavior: 'smooth' });
+    });
+
+    prankModal.addEventListener('click', (e) => {
+      if (e.target === prankModal) {
+        prankModal.classList.add('hidden');
+        prankModal.classList.remove('flex');
+        secretXSlider.scrollTo({ left: 0, behavior: 'smooth' });
+      }
+    });
 
     // --- CSV 解析器 ---
     function parseCSV(text) {
