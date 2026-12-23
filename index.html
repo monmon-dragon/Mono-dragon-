@@ -31,15 +31,18 @@
     (function () {
       window.DARK_PERSONA_LOCKED = true;
       const params = new URLSearchParams(window.location.search);
-      const isPreview = params.get('preview') === 'naijiu';
+      if (params.get('preview') === 'off') {
+        localStorage.removeItem('monmon_preview_unlocked');
+        localStorage.removeItem('monmon_theme');
+      } else if (params.get('preview') === 'naijiu') {
+        localStorage.setItem('monmon_preview_unlocked', '1');
+        localStorage.removeItem('monmon_theme');
+      }
+      const isPreview = localStorage.getItem('monmon_preview_unlocked') === '1';
       window.DARK_PREVIEW_UNLOCKED = !window.DARK_PERSONA_LOCKED || isPreview;
 
       if (!window.DARK_PREVIEW_UNLOCKED) {
         document.documentElement.dataset.theme = 'light';
-        return;
-      }
-      if (isPreview) {
-        document.documentElement.dataset.theme = 'dark';
         return;
       }
       const saved = localStorage.getItem('monmon_theme');
@@ -54,7 +57,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     :root {
-      color-scheme: light only;
+      color-scheme: light dark;
       --bg-page: #FFFBF4;
       --bg-dots: #D9E4F5;
       --text-main: #0F2B5C;
@@ -907,11 +910,12 @@
       applyStickerSlot(personaEls.eventSticker, active.eventSticker, base.eventSticker);
     }
 
-    // --- 淺色 / 深色模式切換（含鎖定狀態＋開發者預覽解鎖） ---
+    // --- 淺色 / 深色模式切換（含鎖定狀態＋自動跟隨系統深淺色） ---
     const themeToggleBtn = document.getElementById('themeToggleBtn');
     const themeIcon = document.getElementById('themeIcon');
     const themeLabel = document.getElementById('themeLabel');
     const colorSchemeQuery = window.matchMedia('(prefers-color-scheme: dark)');
+    let lastSystemDark = colorSchemeQuery.matches;
     let lockTapCount = 0;
     let lockTapTimer = null;
 
@@ -933,6 +937,13 @@
       applyPersona(effectiveTheme);
     }
 
+    function syncWithSystemTheme(isDark) {
+      lastSystemDark = isDark;
+      if (!window.DARK_PREVIEW_UNLOCKED) return;
+      localStorage.removeItem('monmon_theme');
+      applyTheme(isDark ? 'dark' : 'light');
+    }
+
     applyTheme(document.documentElement.dataset.theme || (colorSchemeQuery.matches ? 'dark' : 'light'));
 
     themeToggleBtn.addEventListener('click', () => {
@@ -942,9 +953,17 @@
         if (lockTapCount >= 5) {
           lockTapCount = 0;
           window.DARK_PREVIEW_UNLOCKED = true;
-          applyTheme('dark');
+          localStorage.setItem('monmon_preview_unlocked', '1');
+          localStorage.removeItem('monmon_theme');
+          const sysDark = colorSchemeQuery.matches;
+          lastSystemDark = sysDark;
+          applyTheme(sysDark ? 'dark' : 'light');
           const fb = document.getElementById('feedbackText');
-          if (fb) fb.textContent = '✨ 已解鎖深夜預覽模式（奶酒）！';
+          if (fb) {
+            fb.textContent = sysDark
+              ? '✨ 已解鎖！已跟隨手機深色切換為奶酒！'
+              : '✨ 已解鎖！現在會跟隨手機深淺色（也可點按鈕手動切換）';
+          }
           return;
         }
         lockTapTimer = setTimeout(() => { lockTapCount = 0; }, 2200);
@@ -953,14 +972,26 @@
         return;
       }
       const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
-      localStorage.setItem('monmon_theme', next);
+      if ((next === 'dark') === colorSchemeQuery.matches) {
+        localStorage.removeItem('monmon_theme');
+      } else {
+        localStorage.setItem('monmon_theme', next);
+      }
       applyTheme(next);
     });
 
-    colorSchemeQuery.addEventListener('change', (e) => {
-      if (!window.DARK_PREVIEW_UNLOCKED) return;
-      if (!localStorage.getItem('monmon_theme')) {
-        applyTheme(e.matches ? 'dark' : 'light');
+    // 當手機系統切換深淺色時，立即同步並解除舊的手動覆蓋
+    const handleSystemSchemeChange = (e) => syncWithSystemTheme(e.matches);
+    if (colorSchemeQuery.addEventListener) {
+      colorSchemeQuery.addEventListener('change', handleSystemSchemeChange);
+    } else if (colorSchemeQuery.addListener) {
+      colorSchemeQuery.addListener(handleSystemSchemeChange);
+    }
+
+    // 針對 iOS Safari：從「設定」切完深淺色切回瀏覽器時補做同步
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && colorSchemeQuery.matches !== lastSystemDark) {
+        syncWithSystemTheme(colorSchemeQuery.matches);
       }
     });
 
