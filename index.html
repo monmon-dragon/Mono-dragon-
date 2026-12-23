@@ -807,9 +807,9 @@
     const FIREBASE_DATABASE_URL = "https://dragon-203c7-default-rtdb.firebaseio.com/";
 
     // ==========================================
-    // 【雙設定區】淺色模式 vs 深色模式的角色設定
-    // 之後深色設定的圖片與文案準備好後，只要填進 dark 裡，
-    // 切換深色模式就會自動換上第二個設定！（留空 "" 會自動沿用淺色設定）
+    // 【雙設定區】淺色模式（孟孟）vs 深色模式（奶酒）
+    // 之後深色設定的貼圖與文案準備好後，直接修改 dark 裡的欄位即可
+    // （設為 null 會隱藏該裝飾貼圖；留空 "" 則沿用淺色設定）
     // ==========================================
     const PERSONAS = {
       light: {
@@ -824,16 +824,15 @@
         eventSticker: "assets/stickers/2.webp"
       },
       dark: {
-        // 之後有深色設定的圖片與文字時，直接填進下方雙引號即可：
-        badge: "",
-        enName: "",
-        name: "",
-        tag: "",
-        bioTitle: "",
-        bioText: "",
-        avatar: "",         // 例： "assets/dark-avatar.webp"
-        cornerSticker: "",  // 例： "assets/dark-sticker-1.webp"
-        eventSticker: ""    // 例： "assets/dark-sticker-2.webp"
+        badge: "深夜限定・暗夜出沒",
+        enName: "NAIJIU",
+        name: "奶酒",
+        tag: "深夜限定 / 設定籌備中",
+        bioTitle: "晚安，這裡是深夜才會現身的奶酒",
+        bioText: "切換到深色模式就會遇見另一個我。更多關於奶酒的設定與專屬貼圖正在準備中，敬請期待！",
+        avatar: "assets/dark-avatar.webp",
+        cornerSticker: null,  // 之後有奶酒專屬貼圖時，改成 "assets/dark-sticker-1.webp"
+        eventSticker: null    // 之後有奶酒專屬貼圖時，改成 "assets/dark-sticker-2.webp"
       }
     };
 
@@ -848,6 +847,18 @@
       cornerSticker: document.getElementById('heroCornerSticker'),
       eventSticker: document.getElementById('eventCornerSticker')
     };
+
+    function applyStickerSlot(el, value, fallback) {
+      if (value === null) {
+        el.style.display = 'none';
+        return;
+      }
+      const src = (value && value.trim()) ? value : fallback;
+      el.style.display = 'block';
+      if (el.getAttribute('src') !== src) {
+        el.src = src;
+      }
+    }
 
     function applyPersona(theme) {
       const base = PERSONAS.light;
@@ -867,17 +878,8 @@
       }
       personaEls.avatar.alt = `${pick('name')} ${pick('enName')}`;
 
-      const cornerSrc = pick('cornerSticker');
-      if (personaEls.cornerSticker.getAttribute('src') !== cornerSrc) {
-        personaEls.cornerSticker.style.display = 'block';
-        personaEls.cornerSticker.src = cornerSrc;
-      }
-
-      const eventSrc = pick('eventSticker');
-      if (personaEls.eventSticker.getAttribute('src') !== eventSrc) {
-        personaEls.eventSticker.style.display = 'block';
-        personaEls.eventSticker.src = eventSrc;
-      }
+      applyStickerSlot(personaEls.cornerSticker, active.cornerSticker, base.cornerSticker);
+      applyStickerSlot(personaEls.eventSticker, active.eventSticker, base.eventSticker);
     }
 
     // --- 淺色 / 深色模式切換（自動偵測系統＋記憶偏好＋聯動雙設定） ---
@@ -908,9 +910,9 @@
       }
     });
 
-    // 背景預載所有輕量 WebP 貼圖，讓第一次噴貼圖就零延遲
+    // 背景預載輕量 WebP 貼圖與深色頭像，讓噴貼圖與切換設定零延遲
     const preloadStickers = () => {
-      STICKER_FILES.forEach((src) => {
+      [...STICKER_FILES, PERSONAS.dark.avatar].filter(Boolean).forEach((src) => {
         const img = new Image();
         img.src = src;
       });
