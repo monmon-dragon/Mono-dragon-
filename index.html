@@ -910,9 +910,9 @@
       }
     });
 
-    // 背景預載輕量 WebP 貼圖與深色頭像，讓噴貼圖與切換設定零延遲
+    // 背景預載輕量 WebP 貼圖與雙設定頭像，讓噴貼圖與切換設定零延遲
     const preloadStickers = () => {
-      [...STICKER_FILES, PERSONAS.dark.avatar].filter(Boolean).forEach((src) => {
+      [...STICKER_FILES, PERSONAS.light.avatar, PERSONAS.dark.avatar].filter(Boolean).forEach((src) => {
         const img = new Image();
         img.src = src;
       });
