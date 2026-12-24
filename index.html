@@ -721,6 +721,47 @@
       100% { transform: rotate(0deg); }
     }
 
+    /* 聖誕音樂盒按鈕（僅 CHRISTMAS_MODE 顯示） */
+    #xmasMusicBtn {
+      display: none;
+    }
+    html.christmas-mode #xmasMusicBtn {
+      display: inline-flex;
+      background: #FFF1F2;
+      color: #BE123C;
+      border-color: #DC2626;
+      box-shadow: 0 2px 0 #991B1B;
+    }
+    html.christmas-mode #xmasMusicBtn:hover {
+      background: #FFE4E6;
+    }
+    html.christmas-mode #xmasMusicBtn.is-playing {
+      background: #DC2626;
+      color: #FFFFFF;
+      border-color: #0F2B5C;
+      box-shadow: 0 2px 0 #0F2B5C;
+    }
+    html.christmas-mode[data-theme="dark"] #xmasMusicBtn {
+      background: #2B131E;
+      color: #FDA4AF;
+      border-color: #E11D48;
+      box-shadow: 0 2px 0 #881337;
+    }
+    html.christmas-mode[data-theme="dark"] #xmasMusicBtn.is-playing {
+      background: #E11D48;
+      color: #FFFFFF;
+      border-color: #FDE047;
+      box-shadow: 0 2px 0 #881337;
+    }
+    @keyframes musicNoteBounce {
+      0%, 100% { transform: translateY(0) rotate(-6deg); }
+      50% { transform: translateY(-2px) rotate(8deg); }
+    }
+    #xmasMusicBtn.is-playing #xmasMusicIcon {
+      display: inline-block;
+      animation: musicNoteBounce 0.9s ease-in-out infinite;
+    }
+
     @media (prefers-reduced-motion: reduce) {
       .sunset-stage,
       main.page-sunset-morph,
@@ -729,7 +770,8 @@
       .theme-icon-spin,
       .badge-pop,
       .corner-sticker-pop,
-      html.christmas-mode .ornament-stage {
+      html.christmas-mode .ornament-stage,
+      #xmasMusicBtn.is-playing #xmasMusicIcon {
         animation: none !important;
       }
       .sunset-stage {
@@ -744,33 +786,46 @@
 
   <main class="w-full max-w-[430px] mx-auto space-y-6 relative z-10">
 
-    <!-- 頂部快捷工具列：深淺色切換＋音效開關＋現場掃碼名片 -->
-    <div class="flex items-center justify-end gap-2 pb-4">
-      <button id="themeToggleBtn"
-              type="button"
-              aria-label="切換深淺色模式"
-              class="util-pill inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-black cursor-pointer">
-        <span id="themeIcon" aria-hidden="true">🌙</span>
-        <span id="themeLabel">深色</span>
-      </button>
-      <button id="soundToggleBtn"
+    <!-- 頂部快捷工具列：聖誕音樂盒＋深淺色切換＋音效開關＋現場掃碼名片 -->
+    <div class="flex items-center justify-between flex-wrap gap-1.5 pb-4">
+      <button id="xmasMusicBtn"
               type="button"
               aria-pressed="false"
-              class="util-pill inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-black cursor-pointer">
-        <span id="soundIcon" aria-hidden="true">🔇</span>
-        <span id="soundLabel">音效關</span>
-      </button>
-      <button id="openQrBtn"
-              type="button"
-              class="util-pill inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-black cursor-pointer">
-        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <rect x="3" y="3" width="7" height="7" rx="1"/>
-          <rect x="14" y="3" width="7" height="7" rx="1"/>
-          <rect x="3" y="14" width="7" height="7" rx="1"/>
-          <path d="M14 14h3v3h-3zM20 14v3h-1M14 20h3M20 20h.01"/>
+              class="util-pill items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-black cursor-pointer">
+        <svg id="xmasMusicIcon" class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M9 18V5l12-2v13"/>
+          <circle cx="6" cy="18" r="3"/>
+          <circle cx="18" cy="16" r="3"/>
         </svg>
-        <span>QR 名片</span>
+        <span id="xmasMusicLabel">聖誕歌</span>
       </button>
+      <div class="flex items-center gap-1.5 ml-auto">
+        <button id="themeToggleBtn"
+                type="button"
+                aria-label="切換深淺色模式"
+                class="util-pill inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-black cursor-pointer">
+          <span id="themeIcon" aria-hidden="true">🌙</span>
+          <span id="themeLabel">深色</span>
+        </button>
+        <button id="soundToggleBtn"
+                type="button"
+                aria-pressed="false"
+                class="util-pill inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-black cursor-pointer">
+          <span id="soundIcon" aria-hidden="true">🔇</span>
+          <span id="soundLabel">音效關</span>
+        </button>
+        <button id="openQrBtn"
+                type="button"
+                class="util-pill inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-black cursor-pointer">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="7" height="7" rx="1"/>
+            <rect x="14" y="3" width="7" height="7" rx="1"/>
+            <rect x="3" y="14" width="7" height="7" rx="1"/>
+            <path d="M14 14h3v3h-3zM20 14v3h-1M14 20h3M20 20h.01"/>
+          </svg>
+          <span>QR 名片</span>
+        </button>
+      </div>
     </div>
 
     <!-- 1. 個人名片主卡（含右上角專屬小龍貼紙） -->
@@ -1709,6 +1764,162 @@
       syncSoundUI();
       if (soundEnabled) playTone(660, 0.09, 'triangle', 0, 0.11);
     });
+
+    // --- 聖誕限定：公版無版權「We Wish You a Merry Christmas」溫柔音樂盒 ---
+    const xmasMusicBtn = document.getElementById('xmasMusicBtn');
+    const xmasMusicLabel = document.getElementById('xmasMusicLabel');
+
+    if (window.CHRISTMAS_MODE && xmasMusicBtn) {
+      const N = {
+        G3: 196.00, A3: 220.00, B3: 246.94,
+        C4: 261.63, D4: 293.66, E4: 329.63, G4: 392.00, A4: 440.00,
+        D5: 587.33, E5: 659.25, Fs5: 739.99, G5: 783.99,
+        A5: 880.00, B5: 987.77, C6: 1046.50, D6: 1174.66
+      };
+
+      // 16 世紀英國傳統公版聖誕頌歌〈We Wish You a Merry Christmas〉（G 大調 3/4 圓舞曲）
+      // 格式：[主旋律頻率, 拍數, 選填和弦伴奏陣列]
+      const MERRY_XMAS_SCORE = [
+        [N.D5, 1],
+        [N.G5, 1, [N.G3, N.D4]], [N.G5, 0.5], [N.A5, 0.5], [N.G5, 0.5], [N.Fs5, 0.5],
+        [N.E5, 1, [N.C4, N.G4]], [N.E5, 1], [N.E5, 1],
+        [N.A5, 1, [N.A3, N.E4]], [N.A5, 0.5], [N.B5, 0.5], [N.A5, 0.5], [N.G5, 0.5],
+        [N.Fs5, 1, [N.D4, N.A4]], [N.D5, 1], [N.D5, 1],
+        [N.B5, 1, [N.G3, N.D4]], [N.B5, 0.5], [N.C6, 0.5], [N.B5, 0.5], [N.A5, 0.5],
+        [N.G5, 1, [N.B3, N.E4]], [N.E5, 1], [N.D5, 0.5], [N.D5, 0.5],
+        [N.E5, 1, [N.C4, N.G4]], [N.A5, 1], [N.Fs5, 1, [N.D4, N.A4]],
+        [N.G5, 2, [N.G3, N.B3, N.D4]], [N.D5, 1],
+        // Bridge: Good tidings we bring, to you and your kin...
+        [N.G5, 1, [N.G3, N.D4]], [N.G5, 1], [N.G5, 1],
+        [N.Fs5, 2, [N.D4, N.A4]], [N.Fs5, 1],
+        [N.G5, 1, [N.B3, N.E4]], [N.Fs5, 1], [N.E5, 1],
+        [N.D5, 2, [N.D4, N.A4]], [N.A5, 1],
+        [N.B5, 1, [N.G3, N.D4]], [N.A5, 1], [N.G5, 1],
+        [N.D6, 1, [N.D4, N.A4]], [N.D5, 1], [N.D5, 0.5], [N.D5, 0.5],
+        [N.E5, 1, [N.C4, N.G4]], [N.A5, 1], [N.Fs5, 1, [N.D4, N.A4]],
+        [N.G5, 2, [N.G3, N.B3, N.D4]]
+      ];
+
+      const BEAT_SEC = 60 / 132;
+      let isXmasPlaying = false;
+      let xmasTimer = null;
+      let xmasStep = 0;
+      let xmasNextTime = 0;
+      let xmasMasterGain = null;
+
+      function syncXmasMusicUI() {
+        xmasMusicBtn.classList.toggle('is-playing', isXmasPlaying);
+        xmasMusicBtn.setAttribute('aria-pressed', String(isXmasPlaying));
+        xmasMusicLabel.textContent = isXmasPlaying ? '播放中' : '聖誕歌';
+      }
+
+      function scheduleMusicBoxTone(ctx, dest, freq, startTime, durSec) {
+        const ringDur = Math.min(Math.max(durSec * 1.45, 0.45), 1.15);
+
+        // 主音（溫潤音樂盒共鳴）
+        const osc1 = ctx.createOscillator();
+        const gain1 = ctx.createGain();
+        osc1.type = 'sine';
+        osc1.frequency.setValueAtTime(freq, startTime);
+        gain1.gain.setValueAtTime(0.0001, startTime);
+        gain1.gain.linearRampToValueAtTime(0.115, startTime + 0.012);
+        gain1.gain.exponentialRampToValueAtTime(0.0001, startTime + ringDur);
+        osc1.connect(gain1);
+        gain1.connect(dest);
+        osc1.start(startTime);
+        osc1.stop(startTime + ringDur + 0.03);
+
+        // 泛音（清脆玻璃鈴鐺感）
+        const osc2 = ctx.createOscillator();
+        const gain2 = ctx.createGain();
+        osc2.type = 'sine';
+        osc2.frequency.setValueAtTime(freq * 2, startTime);
+        gain2.gain.setValueAtTime(0.0001, startTime);
+        gain2.gain.linearRampToValueAtTime(0.026, startTime + 0.008);
+        gain2.gain.exponentialRampToValueAtTime(0.0001, startTime + Math.min(ringDur * 0.45, 0.36));
+        osc2.connect(gain2);
+        gain2.connect(dest);
+        osc2.start(startTime);
+        osc2.stop(startTime + 0.4);
+      }
+
+      function scheduleChordAccomp(ctx, dest, freqs, startTime, durSec) {
+        const chordDur = Math.max(durSec * 1.3, 0.75);
+        freqs.forEach((freq) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, startTime);
+          gain.gain.setValueAtTime(0.0001, startTime);
+          gain.gain.linearRampToValueAtTime(0.028, startTime + 0.025);
+          gain.gain.exponentialRampToValueAtTime(0.0001, startTime + chordDur);
+          osc.connect(gain);
+          gain.connect(dest);
+          osc.start(startTime);
+          osc.stop(startTime + chordDur + 0.04);
+        });
+      }
+
+      function pumpXmasScheduler() {
+        if (!isXmasPlaying) return;
+        const ctx = getAudioCtx();
+        if (!ctx || !xmasMasterGain) return;
+
+        while (xmasNextTime < ctx.currentTime + 0.22) {
+          const [freq, beats, chord] = MERRY_XMAS_SCORE[xmasStep];
+          const durSec = beats * BEAT_SEC;
+          if (freq) scheduleMusicBoxTone(ctx, xmasMasterGain, freq, xmasNextTime, durSec);
+          if (chord) scheduleChordAccomp(ctx, xmasMasterGain, chord, xmasNextTime, durSec);
+          xmasNextTime += durSec;
+          xmasStep = (xmasStep + 1) % MERRY_XMAS_SCORE.length;
+        }
+      }
+
+      function startXmasMusic() {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        isXmasPlaying = true;
+        xmasMasterGain = ctx.createGain();
+        xmasMasterGain.gain.setValueAtTime(0.001, ctx.currentTime);
+        xmasMasterGain.gain.linearRampToValueAtTime(0.9, ctx.currentTime + 0.08);
+        xmasMasterGain.connect(ctx.destination);
+
+        xmasStep = 0;
+        xmasNextTime = ctx.currentTime + 0.06;
+        syncXmasMusicUI();
+        pumpXmasScheduler();
+        xmasTimer = setInterval(pumpXmasScheduler, 75);
+      }
+
+      function stopXmasMusic() {
+        if (!isXmasPlaying) return;
+        isXmasPlaying = false;
+        clearInterval(xmasTimer);
+        xmasTimer = null;
+        if (xmasMasterGain && audioCtx) {
+          const oldGain = xmasMasterGain;
+          xmasMasterGain = null;
+          const now = audioCtx.currentTime;
+          oldGain.gain.cancelScheduledValues(now);
+          oldGain.gain.setValueAtTime(Math.max(oldGain.gain.value, 0.001), now);
+          oldGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.09);
+          setTimeout(() => {
+            try { oldGain.disconnect(); } catch {}
+          }, 130);
+        }
+        syncXmasMusicUI();
+      }
+
+      xmasMusicBtn.addEventListener('click', () => {
+        if (isXmasPlaying) stopXmasMusic();
+        else startXmasMusic();
+      });
+
+      // 切離分頁或鎖定手機螢幕時自動暫停，避免背景持續播放
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden && isXmasPlaying) stopXmasMusic();
+      });
+    }
 
     // --- 共用彈窗控制（支援點遮罩＆按 Esc 關閉） ---
     const openModals = new Set();
