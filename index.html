@@ -415,7 +415,55 @@
       animation: reactionBounce 0.3s ease-out;
     }
 
-    /* 深淺色切換動畫：夕陽西下（淺→深）⇄ 朝霞日出（深→淺）＋3D 頭像翻牌 */
+    /* 深淺色切換動畫：夕陽同步漸暗成夜（淺→深）⇄ 暗夜漸亮成朝霞（深→淺）＋文件消散淡出感 */
+    html.theme-smooth-fade body,
+    html.theme-smooth-fade .sticker-card,
+    html.theme-smooth-fade .sticker-link,
+    html.theme-smooth-fade .soft-box,
+    html.theme-smooth-fade .soft-box-btn,
+    html.theme-smooth-fade .event-box,
+    html.theme-smooth-fade .util-pill,
+    html.theme-smooth-fade .hug-btn,
+    html.theme-smooth-fade .hug-count-badge,
+    html.theme-smooth-fade .reaction-box,
+    html.theme-smooth-fade .nickname-field,
+    html.theme-smooth-fade .orange-btn,
+    html.theme-smooth-fade .rank-row,
+    html.theme-smooth-fade .rank-row-me,
+    html.theme-smooth-fade .info-pill,
+    html.theme-smooth-fade .t-main,
+    html.theme-smooth-fade .t-body,
+    html.theme-smooth-fade .t-muted,
+    html.theme-smooth-fade .t-accent,
+    html.theme-smooth-fade .t-brand {
+      transition:
+        background-color 0.95s ease-in-out,
+        border-color 0.95s ease-in-out,
+        color 0.85s ease-in-out,
+        box-shadow 0.95s ease-in-out !important;
+    }
+
+    main.page-sunset-morph {
+      will-change: transform, opacity, filter;
+      animation: pageSunsetMorph 1.4s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+    }
+    main.page-sunrise-morph {
+      will-change: transform, opacity, filter;
+      animation: pageSunriseMorph 1.4s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+    }
+    @keyframes pageSunsetMorph {
+      0% { opacity: 1; transform: scale(1) translateY(0); filter: blur(0px) brightness(1); }
+      34% { opacity: 0.16; transform: scale(0.965) translateY(8px); filter: blur(3.5px) brightness(0.62); }
+      46% { opacity: 0.22; transform: scale(0.972) translateY(5px); filter: blur(2.6px) brightness(0.76); }
+      100% { opacity: 1; transform: scale(1) translateY(0); filter: blur(0px) brightness(1); }
+    }
+    @keyframes pageSunriseMorph {
+      0% { opacity: 1; transform: scale(1) translateY(0); filter: blur(0px) brightness(1); }
+      34% { opacity: 0.16; transform: scale(0.965) translateY(-6px); filter: blur(3.5px) brightness(1.22); }
+      46% { opacity: 0.24; transform: scale(0.974) translateY(-4px); filter: blur(2.4px) brightness(1.12); }
+      100% { opacity: 1; transform: scale(1) translateY(0); filter: blur(0px) brightness(1); }
+    }
+
     .sunset-stage {
       position: fixed;
       inset: 0;
@@ -423,34 +471,57 @@
       z-index: 9999;
       overflow: hidden;
     }
-    .sunset-sky {
+    .sunset-warm,
+    .sunset-dusk {
       position: absolute;
       inset: -14% 0;
-      will-change: transform, opacity;
+      will-change: transform, opacity, filter;
     }
-    .sunset-stage.is-sunset .sunset-sky {
+    /* 淺→深：明亮金橘夕陽層，同步逐漸變暗沉下 */
+    .sunset-stage.is-sunset .sunset-warm {
       background: linear-gradient(
         180deg,
-        rgba(15, 19, 32, 0.96) 0%,
-        rgba(67, 48, 128, 0.92) 24%,
-        rgba(190, 56, 102, 0.90) 48%,
-        rgba(249, 115, 22, 0.92) 72%,
-        rgba(253, 186, 116, 0.88) 89%,
-        rgba(254, 240, 138, 0.78) 100%
+        rgba(88, 52, 138, 0.45) 0%,
+        rgba(190, 56, 102, 0.78) 32%,
+        rgba(249, 115, 22, 0.88) 64%,
+        rgba(253, 186, 116, 0.85) 86%,
+        rgba(254, 240, 138, 0.72) 100%
       );
-      animation: sunsetSkyWash 0.94s cubic-bezier(0.32, 0.08, 0.24, 1) forwards;
+      animation: sunsetWarmDarken 1.4s cubic-bezier(0.36, 0.08, 0.22, 1) forwards;
     }
-    .sunset-stage.is-sunrise .sunset-sky {
+    /* 淺→深：深紫暮色夜幕層，跟隨夕陽變暗同步覆蓋再融入深色 */
+    .sunset-stage.is-sunset .sunset-dusk {
       background: linear-gradient(
         180deg,
-        rgba(147, 197, 253, 0.86) 0%,
-        rgba(254, 243, 199, 0.94) 30%,
-        rgba(253, 186, 116, 0.94) 56%,
-        rgba(251, 113, 133, 0.88) 80%,
-        rgba(99, 64, 158, 0.78) 100%
+        rgba(11, 14, 24, 0.96) 0%,
+        rgba(24, 20, 44, 0.92) 48%,
+        rgba(15, 17, 21, 0.95) 100%
       );
-      animation: sunriseSkyWash 0.94s cubic-bezier(0.32, 0.08, 0.24, 1) forwards;
+      animation: sunsetDuskSettle 1.4s cubic-bezier(0.36, 0.08, 0.22, 1) forwards;
     }
+
+    /* 深→淺：先由暗夜紫漸退，再由玫瑰金朝霞漸亮成晴朗白天 */
+    .sunset-stage.is-sunrise .sunset-dusk {
+      background: linear-gradient(
+        180deg,
+        rgba(15, 19, 32, 0.9) 0%,
+        rgba(56, 42, 112, 0.82) 55%,
+        rgba(136, 48, 92, 0.7) 100%
+      );
+      animation: sunriseNightLift 1.4s cubic-bezier(0.36, 0.08, 0.22, 1) forwards;
+    }
+    .sunset-stage.is-sunrise .sunset-warm {
+      background: linear-gradient(
+        180deg,
+        rgba(147, 197, 253, 0.76) 0%,
+        rgba(254, 243, 199, 0.9) 34%,
+        rgba(253, 186, 116, 0.88) 64%,
+        rgba(251, 113, 133, 0.78) 88%,
+        rgba(255, 251, 244, 0.65) 100%
+      );
+      animation: sunriseWarmBrighten 1.4s cubic-bezier(0.36, 0.08, 0.22, 1) forwards;
+    }
+
     .sunset-horizon {
       position: absolute;
       left: -15%;
@@ -458,16 +529,16 @@
       height: 44vh;
       bottom: -10vh;
       border-radius: 50%;
-      filter: blur(26px);
-      will-change: transform, opacity;
+      filter: blur(28px);
+      will-change: transform, opacity, filter;
     }
     .sunset-stage.is-sunset .sunset-horizon {
       background: radial-gradient(ellipse at center, rgba(251, 146, 60, 0.9) 0%, rgba(244, 63, 94, 0.55) 48%, rgba(15, 17, 21, 0) 76%);
-      animation: horizonGlow 0.94s ease-in-out forwards;
+      animation: horizonSunsetDim 1.4s ease-in-out forwards;
     }
     .sunset-stage.is-sunrise .sunset-horizon {
-      background: radial-gradient(ellipse at center, rgba(254, 240, 138, 0.95) 0%, rgba(251, 146, 60, 0.6) 46%, rgba(255, 251, 244, 0) 76%);
-      animation: horizonGlow 0.94s ease-in-out forwards;
+      background: radial-gradient(ellipse at center, rgba(254, 240, 138, 0.95) 0%, rgba(251, 146, 60, 0.58) 46%, rgba(255, 251, 244, 0) 76%);
+      animation: horizonSunriseBloom 1.4s ease-in-out forwards;
     }
     .sunset-sun {
       position: absolute;
@@ -476,7 +547,7 @@
       height: 240px;
       margin-left: -120px;
       border-radius: 9999px;
-      will-change: transform, opacity;
+      will-change: transform, opacity, filter;
     }
     .sunset-stage.is-sunset .sunset-sun {
       top: 14%;
@@ -488,7 +559,7 @@
         rgba(244, 63, 94, 0.28) 62%,
         rgba(244, 63, 94, 0) 80%
       );
-      animation: sunSetArc 0.94s cubic-bezier(0.32, 0.08, 0.24, 1) forwards;
+      animation: sunSetArcDim 1.4s cubic-bezier(0.32, 0.08, 0.24, 1) forwards;
     }
     .sunset-stage.is-sunrise .sunset-sun {
       top: 62%;
@@ -500,7 +571,7 @@
         rgba(251, 146, 60, 0.26) 64%,
         rgba(251, 146, 60, 0) 82%
       );
-      animation: sunRiseArc 0.94s cubic-bezier(0.32, 0.08, 0.24, 1) forwards;
+      animation: sunRiseArcBright 1.4s cubic-bezier(0.32, 0.08, 0.24, 1) forwards;
     }
     .sunset-stars {
       position: absolute;
@@ -512,42 +583,63 @@
         radial-gradient(2px 2px at 32% 44%, rgba(254, 240, 138, 0.85), transparent),
         radial-gradient(1.5px 1.5px at 85% 42%, rgba(255, 255, 255, 0.8), transparent);
       opacity: 0;
-      animation: duskStarsTwinkle 0.94s ease-out forwards;
+      animation: duskStarsTwinkle 1.4s ease-out forwards;
     }
 
-    @keyframes sunsetSkyWash {
-      0% { opacity: 0; transform: translateY(-10%) scale(1.05); }
-      34% { opacity: 0.92; transform: translateY(0%) scale(1); }
-      52% { opacity: 0.95; transform: translateY(4%) scale(1); }
-      100% { opacity: 0; transform: translateY(13%) scale(1.02); }
+    @keyframes sunsetWarmDarken {
+      0% { opacity: 0; transform: translateY(-8%) scale(1.04); filter: brightness(1.08) saturate(1); }
+      24% { opacity: 0.78; transform: translateY(0%) scale(1); filter: brightness(1) saturate(1.12); }
+      52% { opacity: 0.56; transform: translateY(6%) scale(1); filter: brightness(0.55) saturate(1.25); }
+      78% { opacity: 0.22; transform: translateY(11%) scale(1.01); filter: brightness(0.28) saturate(1.1); }
+      100% { opacity: 0; transform: translateY(15%) scale(1.02); filter: brightness(0.15); }
     }
-    @keyframes sunriseSkyWash {
-      0% { opacity: 0; transform: translateY(12%) scale(1.05); }
-      34% { opacity: 0.92; transform: translateY(0%) scale(1); }
-      52% { opacity: 0.95; transform: translateY(-4%) scale(1); }
-      100% { opacity: 0; transform: translateY(-13%) scale(1.02); }
+    @keyframes sunsetDuskSettle {
+      0% { opacity: 0; transform: translateY(-10%); }
+      30% { opacity: 0.32; transform: translateY(-3%); }
+      54% { opacity: 0.86; transform: translateY(2%); }
+      74% { opacity: 0.52; transform: translateY(5%); }
+      100% { opacity: 0; transform: translateY(8%); }
     }
-    @keyframes sunSetArc {
-      0% { opacity: 0; transform: translate(-18px, -4vh) scale(0.82); }
-      26% { opacity: 1; transform: translate(-4px, 14vh) scale(1.08); }
-      56% { opacity: 0.95; transform: translate(12px, 38vh) scale(1.18); }
-      100% { opacity: 0; transform: translate(24px, 58vh) scale(0.9); }
+    @keyframes sunriseNightLift {
+      0% { opacity: 0; transform: translateY(4%); }
+      22% { opacity: 0.68; transform: translateY(0%); }
+      52% { opacity: 0.28; transform: translateY(-6%); }
+      100% { opacity: 0; transform: translateY(-12%); }
     }
-    @keyframes sunRiseArc {
-      0% { opacity: 0; transform: translate(-20px, 14vh) scale(0.8); }
-      30% { opacity: 1; transform: translate(-4px, -10vh) scale(1.1); }
-      60% { opacity: 0.95; transform: translate(10px, -32vh) scale(1.2); }
-      100% { opacity: 0; transform: translate(20px, -50vh) scale(1.28); }
+    @keyframes sunriseWarmBrighten {
+      0% { opacity: 0; transform: translateY(12%) scale(1.04); filter: brightness(0.55) saturate(1.2); }
+      32% { opacity: 0.72; transform: translateY(4%) scale(1.01); filter: brightness(0.88) saturate(1.1); }
+      58% { opacity: 0.76; transform: translateY(-2%) scale(1); filter: brightness(1.14) saturate(1); }
+      100% { opacity: 0; transform: translateY(-12%) scale(1.02); filter: brightness(1.24); }
     }
-    @keyframes horizonGlow {
-      0% { opacity: 0; transform: scale(0.88); }
-      44% { opacity: 0.95; transform: scale(1.06); }
-      100% { opacity: 0; transform: scale(1.14); }
+    @keyframes sunSetArcDim {
+      0% { opacity: 0; transform: translate(-18px, -4vh) scale(0.84); filter: brightness(1.12); }
+      24% { opacity: 0.98; transform: translate(-4px, 12vh) scale(1.08); filter: brightness(1); }
+      55% { opacity: 0.78; transform: translate(10px, 36vh) scale(1.14); filter: brightness(0.62) saturate(1.35); }
+      82% { opacity: 0.3; transform: translate(20px, 52vh) scale(0.96); filter: brightness(0.32); }
+      100% { opacity: 0; transform: translate(26px, 62vh) scale(0.84); filter: brightness(0.2); }
+    }
+    @keyframes sunRiseArcBright {
+      0% { opacity: 0; transform: translate(-20px, 16vh) scale(0.78); filter: brightness(0.55); }
+      28% { opacity: 0.82; transform: translate(-6px, -6vh) scale(1.02); filter: brightness(0.92); }
+      58% { opacity: 0.96; transform: translate(10px, -30vh) scale(1.18); filter: brightness(1.18); }
+      100% { opacity: 0; transform: translate(22px, -52vh) scale(1.28); filter: brightness(1.25); }
+    }
+    @keyframes horizonSunsetDim {
+      0% { opacity: 0; transform: scale(0.88); filter: blur(28px) brightness(1.05); }
+      30% { opacity: 0.85; transform: scale(1.04); filter: blur(28px) brightness(0.92); }
+      62% { opacity: 0.45; transform: scale(1.1); filter: blur(30px) brightness(0.45); }
+      100% { opacity: 0; transform: scale(1.14); filter: blur(32px) brightness(0.2); }
+    }
+    @keyframes horizonSunriseBloom {
+      0% { opacity: 0; transform: scale(0.86); filter: blur(30px) brightness(0.6); }
+      44% { opacity: 0.9; transform: scale(1.06); filter: blur(28px) brightness(1.1); }
+      100% { opacity: 0; transform: scale(1.14); filter: blur(26px) brightness(1.2); }
     }
     @keyframes duskStarsTwinkle {
-      0%, 28% { opacity: 0; transform: translateY(-6px); }
-      58% { opacity: 0.9; transform: translateY(0); }
-      100% { opacity: 0; transform: translateY(4px); }
+      0%, 34% { opacity: 0; transform: translateY(-6px); }
+      66% { opacity: 0.88; transform: translateY(0); }
+      100% { opacity: 0; transform: translateY(3px); }
     }
 
     @keyframes avatarSwapFlip {
@@ -556,7 +648,7 @@
       100% { transform: perspective(520px) rotateY(0deg) scale(1); }
     }
     .avatar-swap-anim {
-      animation: avatarSwapFlip 0.56s cubic-bezier(0.22, 1, 0.36, 1);
+      animation: avatarSwapFlip 0.62s cubic-bezier(0.22, 1, 0.36, 1);
     }
     @keyframes themeIconSpin {
       0% { transform: rotate(-180deg) scale(0.55); }
@@ -565,7 +657,7 @@
     }
     .theme-icon-spin {
       display: inline-block;
-      animation: themeIconSpin 0.52s cubic-bezier(0.22, 1, 0.36, 1);
+      animation: themeIconSpin 0.56s cubic-bezier(0.22, 1, 0.36, 1);
     }
     @keyframes badgePop {
       0% { transform: rotate(-2deg) scale(1); }
@@ -573,7 +665,7 @@
       100% { transform: rotate(-2deg) scale(1); }
     }
     .badge-pop {
-      animation: badgePop 0.36s ease-out;
+      animation: badgePop 0.38s ease-out;
     }
     @keyframes cornerStickerPop {
       0% { transform: scale(0.5) rotate(18deg); opacity: 0; }
@@ -581,11 +673,13 @@
       100% { transform: scale(1) rotate(6deg); opacity: 1; }
     }
     .corner-sticker-pop {
-      animation: cornerStickerPop 0.44s cubic-bezier(0.22, 1, 0.36, 1);
+      animation: cornerStickerPop 0.46s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     @media (prefers-reduced-motion: reduce) {
       .sunset-stage,
+      main.page-sunset-morph,
+      main.page-sunrise-morph,
       .avatar-swap-anim,
       .theme-icon-spin,
       .badge-pop,
@@ -1114,12 +1208,19 @@
       themeLabel.textContent = isDark ? '淺色' : '深色';
     }
 
-    function applyTheme(theme) {
+    const mainEl = document.querySelector('main');
+
+    function applyThemePalette(theme) {
       const effectiveTheme = window.DARK_PREVIEW_UNLOCKED ? theme : 'light';
       document.documentElement.dataset.theme = effectiveTheme;
       if (themeColorMeta) {
         themeColorMeta.setAttribute('content', effectiveTheme === 'dark' ? '#0F1115' : '#FFFBF4');
       }
+    }
+
+    function applyTheme(theme) {
+      const effectiveTheme = window.DARK_PREVIEW_UNLOCKED ? theme : 'light';
+      applyThemePalette(effectiveTheme);
       syncThemeButton(effectiveTheme);
       applyPersona(effectiveTheme);
     }
@@ -1135,14 +1236,14 @@
       if (typeof playTone !== 'function') return;
       if (toDark) {
         // 夕陽暮色柔和下行和弦
-        playTone(659, 0.14, 'sine', 0, 0.08);
-        playTone(587, 0.16, 'sine', 0.1, 0.08);
-        playTone(494, 0.22, 'sine', 0.22, 0.08);
+        playTone(659, 0.16, 'sine', 0, 0.08);
+        playTone(587, 0.2, 'sine', 0.13, 0.08);
+        playTone(494, 0.28, 'sine', 0.28, 0.08);
       } else {
         // 朝霞日出輕亮上行和弦
-        playTone(523, 0.12, 'triangle', 0, 0.08);
-        playTone(659, 0.14, 'triangle', 0.09, 0.08);
-        playTone(784, 0.2, 'triangle', 0.18, 0.09);
+        playTone(523, 0.14, 'triangle', 0, 0.08);
+        playTone(659, 0.18, 'triangle', 0.11, 0.08);
+        playTone(784, 0.24, 'triangle', 0.22, 0.09);
       }
     }
 
@@ -1174,29 +1275,47 @@
 
       isThemeTransitioning = true;
 
-      // 建立夕陽西下 / 朝霞日出天幕舞台
+      // 1. 讓底層顏色同步平滑漸暗／漸亮，並給主內容加上如消散般的柔化退場與浮現
+      document.documentElement.classList.add('theme-smooth-fade');
+      const morphClass = toDark ? 'page-sunset-morph' : 'page-sunrise-morph';
+      if (mainEl) {
+        mainEl.classList.remove('page-sunset-morph', 'page-sunrise-morph');
+        void mainEl.offsetWidth;
+        mainEl.classList.add(morphClass);
+      }
+
+      // 2. 建立雙層夕陽漸暗／朝霞漸亮天幕舞台
       const stage = document.createElement('div');
       stage.className = `sunset-stage ${toDark ? 'is-sunset' : 'is-sunrise'}`;
       stage.setAttribute('aria-hidden', 'true');
       stage.innerHTML = `
-        <div class="sunset-sky"></div>
+        <div class="sunset-warm"></div>
+        <div class="sunset-dusk"></div>
         ${toDark ? '<div class="sunset-stars"></div>' : ''}
         <div class="sunset-sun"></div>
         <div class="sunset-horizon"></div>
       `;
       document.body.appendChild(stage);
 
-      // 在晚霞／朝霞光暈最濃郁的瞬間切換底層主題與角色
+      // 3. 在 200ms 提早啟動底層色系漸變（歷時 0.95s），和夕陽同步慢慢變暗／變亮
       setTimeout(() => {
-        applyTheme(effectiveTheme);
-        playPostSwitchFlourish(toDark);
-      }, 370);
+        applyThemePalette(effectiveTheme);
+      }, 200);
 
-      // 動畫結束後自動移除舞台並解除鎖定
+      // 4. 在主頁消散淡出最柔和的瞬間（490ms）無縫切換角色頭像與文案
+      setTimeout(() => {
+        syncThemeButton(effectiveTheme);
+        applyPersona(effectiveTheme);
+        playPostSwitchFlourish(toDark);
+      }, 490);
+
+      // 5. 動畫完整結束後清理舞台與暫時類別
       setTimeout(() => {
         stage.remove();
+        document.documentElement.classList.remove('theme-smooth-fade');
+        if (mainEl) mainEl.classList.remove('page-sunset-morph', 'page-sunrise-morph');
         isThemeTransitioning = false;
-      }, 980);
+      }, 1440);
     }
 
     function syncWithSystemTheme(isDark) {
