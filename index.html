@@ -7,8 +7,7 @@
   <meta name="darkreader-lock">
   <title>孟孟 MonMon（小藍龍）| 官方傳送門</title>
   <meta name="description" content="嗷嗚！我是超喜歡抱抱與貼貼的深藍色小龍孟孟（高雄出沒）。歡迎查看社群傳送門、最新獸展出沒行程，一起簽收特大號龍龍抱抱！">
-  <meta name="theme-color" content="#FFFBF4" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#0F1115" media="(prefers-color-scheme: dark)">
+  <meta id="themeColorMeta" name="theme-color" content="#FFFBF4">
 
   <!-- Open Graph / 社群分享預覽卡 -->
   <meta property="og:type" content="website">
@@ -26,28 +25,27 @@
   <link rel="icon" type="image/png" href="assets/favicon.png">
   <link rel="apple-touch-icon" href="assets/favicon.png">
 
-  <!-- 深色設定鎖定開關：改為 false 即可對所有人開放深色模式（奶酒） -->
+  <!-- 深色設定鎖定開關：false = 開放自動跟隨系統深淺色；改回 true 即可重新鎖定 -->
   <script>
     (function () {
-      window.DARK_PERSONA_LOCKED = true;
+      window.DARK_PERSONA_LOCKED = false;
+      localStorage.removeItem('monmon_theme');
+
       const params = new URLSearchParams(window.location.search);
       if (params.get('preview') === 'off') {
         localStorage.removeItem('monmon_preview_unlocked');
-        localStorage.removeItem('monmon_theme');
       } else if (params.get('preview') === 'naijiu') {
         localStorage.setItem('monmon_preview_unlocked', '1');
-        localStorage.removeItem('monmon_theme');
       }
       const isPreview = localStorage.getItem('monmon_preview_unlocked') === '1';
       window.DARK_PREVIEW_UNLOCKED = !window.DARK_PERSONA_LOCKED || isPreview;
 
-      if (!window.DARK_PREVIEW_UNLOCKED) {
-        document.documentElement.dataset.theme = 'light';
-        return;
-      }
-      const saved = localStorage.getItem('monmon_theme');
       const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-      document.documentElement.dataset.theme = (saved === 'dark' || saved === 'light') ? saved : (prefersDark ? 'dark' : 'light');
+      const initialTheme = (window.DARK_PREVIEW_UNLOCKED && prefersDark) ? 'dark' : 'light';
+      document.documentElement.dataset.theme = initialTheme;
+
+      const meta = document.getElementById('themeColorMeta');
+      if (meta) meta.setAttribute('content', initialTheme === 'dark' ? '#0F1115' : '#FFFBF4');
     })();
   </script>
 
@@ -190,7 +188,7 @@
     }
 
     html[data-theme="light"] {
-      color-scheme: light only;
+      color-scheme: light;
     }
 
     body {
@@ -910,10 +908,11 @@
       applyStickerSlot(personaEls.eventSticker, active.eventSticker, base.eventSticker);
     }
 
-    // --- 淺色 / 深色模式切換（含鎖定狀態＋自動跟隨系統深淺色） ---
+    // --- 淺色 / 深色模式切換（完全自動跟隨系統深淺色＋支援臨時手動切換） ---
     const themeToggleBtn = document.getElementById('themeToggleBtn');
     const themeIcon = document.getElementById('themeIcon');
     const themeLabel = document.getElementById('themeLabel');
+    const themeColorMeta = document.getElementById('themeColorMeta');
     const colorSchemeQuery = window.matchMedia('(prefers-color-scheme: dark)');
     let lastSystemDark = colorSchemeQuery.matches;
     let lockTapCount = 0;
@@ -933,6 +932,9 @@
     function applyTheme(theme) {
       const effectiveTheme = window.DARK_PREVIEW_UNLOCKED ? theme : 'light';
       document.documentElement.dataset.theme = effectiveTheme;
+      if (themeColorMeta) {
+        themeColorMeta.setAttribute('content', effectiveTheme === 'dark' ? '#0F1115' : '#FFFBF4');
+      }
       syncThemeButton(effectiveTheme);
       applyPersona(effectiveTheme);
     }
@@ -940,11 +942,10 @@
     function syncWithSystemTheme(isDark) {
       lastSystemDark = isDark;
       if (!window.DARK_PREVIEW_UNLOCKED) return;
-      localStorage.removeItem('monmon_theme');
       applyTheme(isDark ? 'dark' : 'light');
     }
 
-    applyTheme(document.documentElement.dataset.theme || (colorSchemeQuery.matches ? 'dark' : 'light'));
+    applyTheme(colorSchemeQuery.matches ? 'dark' : 'light');
 
     themeToggleBtn.addEventListener('click', () => {
       if (!window.DARK_PREVIEW_UNLOCKED) {
@@ -954,7 +955,6 @@
           lockTapCount = 0;
           window.DARK_PREVIEW_UNLOCKED = true;
           localStorage.setItem('monmon_preview_unlocked', '1');
-          localStorage.removeItem('monmon_theme');
           const sysDark = colorSchemeQuery.matches;
           lastSystemDark = sysDark;
           applyTheme(sysDark ? 'dark' : 'light');
@@ -972,15 +972,10 @@
         return;
       }
       const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
-      if ((next === 'dark') === colorSchemeQuery.matches) {
-        localStorage.removeItem('monmon_theme');
-      } else {
-        localStorage.setItem('monmon_theme', next);
-      }
       applyTheme(next);
     });
 
-    // 當手機系統切換深淺色時，立即同步並解除舊的手動覆蓋
+    // 當手機系統切換深淺色時，立即自動同步
     const handleSystemSchemeChange = (e) => syncWithSystemTheme(e.matches);
     if (colorSchemeQuery.addEventListener) {
       colorSchemeQuery.addEventListener('change', handleSystemSchemeChange);
@@ -988,12 +983,17 @@
       colorSchemeQuery.addListener(handleSystemSchemeChange);
     }
 
-    // 針對 iOS Safari：從「設定」切完深淺色切回瀏覽器時補做同步
-    document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible' && colorSchemeQuery.matches !== lastSystemDark) {
+    // 針對 iOS Safari：從設定、控制中心或背景切回分頁時補做同步
+    const resyncIfSystemChanged = () => {
+      if (colorSchemeQuery.matches !== lastSystemDark) {
         syncWithSystemTheme(colorSchemeQuery.matches);
       }
+    };
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') resyncIfSystemChanged();
     });
+    window.addEventListener('focus', resyncIfSystemChanged);
+    window.addEventListener('pageshow', resyncIfSystemChanged);
 
     // 背景預載輕量 WebP 貼圖與雙設定頭像，讓噴貼圖與切換設定零延遲
     const preloadStickers = () => {
