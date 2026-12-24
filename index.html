@@ -1859,20 +1859,52 @@
         }
       }
 
+      let userStoppedXmas = false;
+      const autoEvents = ['pointerdown', 'touchend', 'click', 'keydown'];
+
+      function handleFirstGestureAutoPlay(e) {
+        if (userStoppedXmas || isXmasPlaying || document.hidden) {
+          removeAutoPlayListeners();
+          return;
+        }
+        if (e.target && e.target.closest && e.target.closest('#xmasMusicBtn')) return;
+        startXmasMusic();
+      }
+
+      function removeAutoPlayListeners() {
+        autoEvents.forEach((ev) => {
+          window.removeEventListener(ev, handleFirstGestureAutoPlay, true);
+        });
+      }
+
       function startXmasMusic() {
+        if (isXmasPlaying) return;
         const ctx = getAudioCtx();
         if (!ctx) return;
-        isXmasPlaying = true;
-        xmasMasterGain = ctx.createGain();
-        xmasMasterGain.gain.setValueAtTime(0.001, ctx.currentTime);
-        xmasMasterGain.gain.linearRampToValueAtTime(0.9, ctx.currentTime + 0.08);
-        xmasMasterGain.connect(ctx.destination);
 
-        xmasStep = 0;
-        xmasNextTime = ctx.currentTime + 0.06;
-        syncXmasMusicUI();
-        pumpXmasScheduler();
-        xmasTimer = setInterval(pumpXmasScheduler, 75);
+        const begin = () => {
+          if (isXmasPlaying || userStoppedXmas || document.hidden) return;
+          isXmasPlaying = true;
+          removeAutoPlayListeners();
+          xmasMasterGain = ctx.createGain();
+          xmasMasterGain.gain.setValueAtTime(0.001, ctx.currentTime);
+          xmasMasterGain.gain.linearRampToValueAtTime(0.9, ctx.currentTime + 0.08);
+          xmasMasterGain.connect(ctx.destination);
+
+          xmasStep = 0;
+          xmasNextTime = ctx.currentTime + 0.06;
+          syncXmasMusicUI();
+          pumpXmasScheduler();
+          xmasTimer = setInterval(pumpXmasScheduler, 75);
+        };
+
+        if (ctx.state === 'running') {
+          begin();
+        } else {
+          ctx.resume().then(() => {
+            if (ctx.state === 'running') begin();
+          }).catch(() => {});
+        }
       }
 
       function stopXmasMusic() {
@@ -1895,9 +1927,21 @@
       }
 
       xmasMusicBtn.addEventListener('click', () => {
-        if (isXmasPlaying) stopXmasMusic();
-        else startXmasMusic();
+        removeAutoPlayListeners();
+        if (isXmasPlaying) {
+          userStoppedXmas = true;
+          stopXmasMusic();
+        } else {
+          userStoppedXmas = false;
+          startXmasMusic();
+        }
       });
+
+      // 嘗試進站立即播放；若手機瀏覽器限制需先互動，則在首次碰觸畫面任意處時自動開始播放
+      autoEvents.forEach((ev) => {
+        window.addEventListener(ev, handleFirstGestureAutoPlay, { capture: true, passive: true });
+      });
+      startXmasMusic();
 
       // 切離分頁或鎖定手機螢幕時自動暫停，避免背景持續播放
       document.addEventListener('visibilitychange', () => {
