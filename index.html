@@ -25,10 +25,10 @@
   <link rel="icon" type="image/png" href="assets/favicon.png">
   <link rel="apple-touch-icon" href="assets/favicon.png">
 
-  <!-- 深色設定鎖定開關：false = 開放自動跟隨系統深淺色；改回 true 即可重新鎖定 -->
+  <!-- 深色設定鎖定開關：true = 對外鎖定（僅顯示淺色孟孟）；改為 false 即可全面開放 -->
   <script>
     (function () {
-      window.DARK_PERSONA_LOCKED = false;
+      window.DARK_PERSONA_LOCKED = true;
       localStorage.removeItem('monmon_theme');
 
       const params = new URLSearchParams(window.location.search);
@@ -188,7 +188,7 @@
     }
 
     html[data-theme="light"] {
-      color-scheme: light;
+      color-scheme: light only;
     }
 
     body {
