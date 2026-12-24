@@ -25,10 +25,14 @@
   <link rel="icon" type="image/png" href="assets/favicon.png">
   <link rel="apple-touch-icon" href="assets/favicon.png">
 
-  <!-- 深色設定鎖定開關：true = 對外鎖定（僅顯示淺色孟孟）；改為 false 即可全面開放 -->
+  <!-- 節慶＆深色設定開關：CHRISTMAS_MODE 改為 false 即可關閉聖誕下雪與聖誕球頭貼 -->
   <script>
     (function () {
+      window.CHRISTMAS_MODE = true;
       window.DARK_PERSONA_LOCKED = true;
+      if (window.CHRISTMAS_MODE) {
+        document.documentElement.classList.add('christmas-mode');
+      }
       localStorage.removeItem('monmon_theme');
 
       const params = new URLSearchParams(window.location.search);
@@ -630,6 +634,93 @@
       animation: cornerStickerPop 0.46s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
+    /* 聖誕限定：飄雪畫布＋聖誕吊飾球頭貼 */
+    #snowCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 40;
+      display: none;
+    }
+    html.christmas-mode #snowCanvas {
+      display: block;
+    }
+    .ornament-cap,
+    .ornament-gloss,
+    .ornament-frost {
+      display: none;
+      pointer-events: none;
+    }
+    html.christmas-mode .hero-profile-row {
+      margin-top: 1.45rem;
+    }
+    html.christmas-mode .ornament-stage {
+      cursor: pointer;
+      transform-origin: 50% -18px;
+      animation: ornamentSway 4.2s ease-in-out infinite;
+    }
+    html.christmas-mode .ornament-stage.ornament-swing {
+      animation: ornamentTapSwing 1.15s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    html.christmas-mode .ornament-cap {
+      display: block;
+      position: absolute;
+      top: -26px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 20;
+      filter: drop-shadow(0 2px 3px rgba(15, 43, 92, 0.22));
+    }
+    html.christmas-mode .ornament-ball {
+      border-width: 3.5px !important;
+      border-color: #DC2626 !important;
+      box-shadow:
+        0 0 0 2.5px #FACC15,
+        0 0 0 4.5px #0F2B5C,
+        0 8px 16px rgba(185, 28, 28, 0.24);
+    }
+    html.christmas-mode[data-theme="dark"] .ornament-ball {
+      border-color: #CBD5E1 !important;
+      box-shadow:
+        0 0 0 2.5px #F59E0B,
+        0 0 0 4.5px #334155,
+        0 8px 18px rgba(0, 0, 0, 0.55);
+    }
+    html.christmas-mode .ornament-gloss {
+      display: block;
+      position: absolute;
+      inset: 0;
+      border-radius: 9999px;
+      background:
+        radial-gradient(ellipse 30% 16% at 28% 20%, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0) 100%),
+        radial-gradient(circle at 75% 80%, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0) 34%),
+        radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0) 62%, rgba(220, 38, 38, 0.14) 100%);
+      box-shadow: inset 0 2px 5px rgba(255, 255, 255, 0.55), inset 0 -4px 8px rgba(15, 23, 42, 0.18);
+    }
+    html.christmas-mode .ornament-frost {
+      display: block;
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 18%;
+      background: linear-gradient(to top, rgba(255, 255, 255, 0.52), rgba(255, 255, 255, 0));
+    }
+    @keyframes ornamentSway {
+      0%, 100% { transform: rotate(-2.4deg); }
+      50% { transform: rotate(2.4deg); }
+    }
+    @keyframes ornamentTapSwing {
+      0% { transform: rotate(0deg); }
+      18% { transform: rotate(-11deg); }
+      42% { transform: rotate(8.5deg); }
+      66% { transform: rotate(-4.5deg); }
+      84% { transform: rotate(2.2deg); }
+      100% { transform: rotate(0deg); }
+    }
+
     @media (prefers-reduced-motion: reduce) {
       .sunset-stage,
       main.page-sunset-morph,
@@ -637,7 +728,8 @@
       .avatar-swap-anim,
       .theme-icon-spin,
       .badge-pop,
-      .corner-sticker-pop {
+      .corner-sticker-pop,
+      html.christmas-mode .ornament-stage {
         animation: none !important;
       }
       .sunset-stage {
@@ -647,8 +739,10 @@
   </style>
 </head>
 <body class="min-h-screen flex flex-col items-center justify-between px-4 py-6 selection:bg-[#2563EB] selection:text-white">
+  <!-- 聖誕飄雪畫布（僅 CHRISTMAS_MODE 開啟時顯示） -->
+  <canvas id="snowCanvas" aria-hidden="true"></canvas>
 
-  <main class="w-full max-w-[430px] mx-auto space-y-6">
+  <main class="w-full max-w-[430px] mx-auto space-y-6 relative z-10">
 
     <!-- 頂部快捷工具列：深淺色切換＋音效開關＋現場掃碼名片 -->
     <div class="flex items-center justify-end gap-2 pb-4">
@@ -685,7 +779,7 @@
       <div id="heroBadge"
            class="absolute -top-3.5 left-5 -rotate-2 text-white border-2 px-3 py-0.5 rounded-full text-xs font-black tracking-wide"
            style="background: var(--hero-badge-bg); border-color: var(--hero-badge-border); box-shadow: 2px 2px 0 var(--hero-badge-shadow);">
-        深藍小龍・抱抱大歡迎
+        🎄 深藍小龍・聖誕快樂！
       </div>
 
       <!-- 角落裝飾貼紙 -->
@@ -698,17 +792,48 @@
            onerror="this.style.display='none'"
            class="die-cut-sticker absolute -top-7 -right-3 w-20 h-20 object-contain rotate-6 pointer-events-none" />
 
-      <!-- 頭像與名字（圓形外框裁切，避免深色模式外掛出現白底方塊） -->
-      <div class="flex items-center gap-4 mt-1 mb-4 pr-10">
-        <div id="heroAvatarWrap" class="w-24 h-24 shrink-0 rounded-full overflow-hidden border-[3px]" style="border-color: var(--card-border);">
-          <img id="heroAvatar"
-               src="assets/avatar.webp"
-               alt="孟孟 MonMon"
-               width="96"
-               height="96"
-               decoding="async"
-               class="w-full h-full object-cover block"
-               onerror="this.onerror=null; this.src='assets/stickers/1.webp';" />
+      <!-- 頭像與名字（圓形外框裁切；聖誕模式自動變身搖曳聖誕球！） -->
+      <div class="hero-profile-row flex items-center gap-4 mt-1 mb-4 pr-10">
+        <div id="ornamentStage" class="ornament-stage relative shrink-0" title="點一下搖晃聖誕球！">
+          <!-- 聖誕球金色球帽＋吊環＋紅蝴蝶結 -->
+          <svg class="ornament-cap" viewBox="0 0 64 40" width="56" height="35" aria-hidden="true">
+            <defs>
+              <linearGradient id="ornGoldGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#FEF08A"/>
+                <stop offset="55%" stop-color="#FACC15"/>
+                <stop offset="100%" stop-color="#D97706"/>
+              </linearGradient>
+            </defs>
+            <line x1="32" y1="0" x2="32" y2="7" stroke="#D97706" stroke-width="2.2" stroke-linecap="round"/>
+            <circle cx="32" cy="11.5" r="4.8" fill="none" stroke="#F59E0B" stroke-width="2.6"/>
+            <circle cx="32" cy="11.5" r="4.8" fill="none" stroke="#0F2B5C" stroke-width="1" opacity="0.5"/>
+            <path d="M20 26 L22 17 C22 15.8 23.2 15 24.5 15 L39.5 15 C40.8 15 42 15.8 42 17 L44 26 Z"
+                  fill="url(#ornGoldGrad)" stroke="#0F2B5C" stroke-width="2.2" stroke-linejoin="round"/>
+            <line x1="25.5" y1="18.2" x2="24.5" y2="23" stroke="#FEF9C3" stroke-width="2" stroke-linecap="round" opacity="0.9"/>
+            <rect x="19" y="23.5" width="26" height="4.8" rx="2.4" fill="#FDE047" stroke="#0F2B5C" stroke-width="2"/>
+            <!-- 可愛紅色蝴蝶結 -->
+            <path d="M31 27.5 C24 22.5 16.5 24.5 17.8 29.8 C19 34.4 26.2 33.8 31 29.6 Z"
+                  fill="#EF4444" stroke="#0F2B5C" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M33 27.5 C40 22.5 47.5 24.5 46.2 29.8 C45 34.4 37.8 33.8 33 29.6 Z"
+                  fill="#EF4444" stroke="#0F2B5C" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M29.5 30 L23.5 38.2 L28.2 36.8 L31.2 31.2"
+                  fill="#DC2626" stroke="#0F2B5C" stroke-width="1.8" stroke-linejoin="round"/>
+            <path d="M34.5 30 L40.5 38.2 L35.8 36.8 L32.8 31.2"
+                  fill="#DC2626" stroke="#0F2B5C" stroke-width="1.8" stroke-linejoin="round"/>
+            <circle cx="32" cy="28.6" r="3.4" fill="#FACC15" stroke="#0F2B5C" stroke-width="2"/>
+          </svg>
+          <div id="heroAvatarWrap" class="ornament-ball w-24 h-24 shrink-0 rounded-full overflow-hidden border-[3px] relative" style="border-color: var(--card-border);">
+            <img id="heroAvatar"
+                 src="assets/avatar.webp?v=2"
+                 alt="孟孟 MonMon"
+                 width="96"
+                 height="96"
+                 decoding="async"
+                 class="w-full h-full object-cover block"
+                 onerror="this.onerror=null; this.src='assets/stickers/1.webp';" />
+            <div class="ornament-gloss" aria-hidden="true"></div>
+            <div class="ornament-frost" aria-hidden="true"></div>
+          </div>
         </div>
         <div class="min-w-0">
           <p id="heroEnName" class="font-en text-xs font-extrabold tracking-widest t-brand">MONMON</p>
@@ -1075,7 +1200,7 @@
         tag: "小藍龍 / 高雄出沒",
         bioTitle: "嗷嗚！我是超喜歡抱抱與貼貼的深藍色小龍孟孟",
         bioText: "平日認真生活，假日變身軟綿綿大龍龍出沒各大獸展。歡迎捕捉合照與拍打餵食，一起簽收特大號龍龍抱抱！",
-        avatar: "assets/avatar.webp",
+        avatar: "assets/avatar.webp?v=2",
         cornerSticker: "assets/stickers/1.webp",
         eventSticker: "assets/stickers/2.webp"
       },
@@ -1121,7 +1246,10 @@
       const active = PERSONAS[theme] || base;
       const pick = (key) => (active[key] && active[key].trim()) ? active[key] : base[key];
 
-      personaEls.badge.textContent = pick('badge');
+      const badgeText = window.CHRISTMAS_MODE
+        ? (theme === 'dark' ? '❄️ 深夜限定・聖誕夜出沒' : '🎄 深藍小龍・聖誕快樂！')
+        : pick('badge');
+      personaEls.badge.textContent = badgeText;
       personaEls.enName.textContent = pick('enName');
       personaEls.name.textContent = pick('name');
       personaEls.tag.textContent = pick('tag');
@@ -1136,6 +1264,181 @@
 
       applyStickerSlot(personaEls.cornerSticker, active.cornerSticker, base.cornerSticker);
       applyStickerSlot(personaEls.eventSticker, active.eventSticker, base.eventSticker);
+    }
+
+    // --- 聖誕限定：輕量下雪動畫（Retina Canvas）＋ 點擊聖誕球搖晃互動 ---
+    const snowCanvas = document.getElementById('snowCanvas');
+    const ornamentStage = document.getElementById('ornamentStage');
+
+    if (window.CHRISTMAS_MODE && snowCanvas) {
+      const sctx = snowCanvas.getContext('2d');
+      const reduceMotionSnow = window.matchMedia('(prefers-reduced-motion: reduce)');
+      let snowW = 0;
+      let snowH = 0;
+      let snowRaf = null;
+      const flakes = [];
+      const burstFlakes = [];
+
+      function resizeSnow() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        snowW = window.innerWidth;
+        snowH = window.innerHeight;
+        snowCanvas.width = Math.floor(snowW * dpr);
+        snowCanvas.height = Math.floor(snowH * dpr);
+        sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function createFlake(randomY = true) {
+        const isCrystal = Math.random() < 0.16;
+        const r = isCrystal ? (5 + Math.random() * 3.5) : (1.6 + Math.random() * 3.2);
+        return {
+          x: Math.random() * snowW,
+          y: randomY ? Math.random() * snowH : -14 - Math.random() * 40,
+          r,
+          vy: isCrystal ? (0.45 + Math.random() * 0.45) : (0.35 + (r / 4.8) * 0.85),
+          swayAmp: 0.25 + Math.random() * 0.65,
+          swaySpeed: 0.008 + Math.random() * 0.014,
+          phase: Math.random() * Math.PI * 2,
+          rot: Math.random() * Math.PI * 2,
+          rotSpeed: (Math.random() - 0.5) * 0.015,
+          alpha: 0.52 + Math.random() * 0.42,
+          isCrystal
+        };
+      }
+
+      function drawCrystal(x, y, r, rot, color, alpha) {
+        sctx.save();
+        sctx.translate(x, y);
+        sctx.rotate(rot);
+        sctx.strokeStyle = color;
+        sctx.globalAlpha = alpha;
+        sctx.lineWidth = 1.25;
+        sctx.lineCap = 'round';
+        for (let i = 0; i < 3; i++) {
+          sctx.beginPath();
+          sctx.moveTo(-r, 0);
+          sctx.lineTo(r, 0);
+          sctx.stroke();
+          sctx.rotate(Math.PI / 3);
+        }
+        sctx.restore();
+      }
+
+      function drawSnowFrame() {
+        sctx.clearRect(0, 0, snowW, snowH);
+        const isDark = document.documentElement.dataset.theme === 'dark';
+        const dotColor = isDark ? '241, 245, 249' : '96, 165, 250';
+        const crystalColor = isDark ? '#F1F5F9' : '#60A5FA';
+
+        for (let i = 0; i < flakes.length; i++) {
+          const f = flakes[i];
+          f.phase += f.swaySpeed;
+          f.y += f.vy;
+          f.x += Math.sin(f.phase) * f.swayAmp;
+          f.rot += f.rotSpeed;
+
+          if (f.y > snowH + 16) {
+            flakes[i] = createFlake(false);
+            continue;
+          }
+          if (f.x < -16) f.x = snowW + 14;
+          else if (f.x > snowW + 16) f.x = -14;
+
+          if (f.isCrystal) {
+            drawCrystal(f.x, f.y, f.r, f.rot, crystalColor, f.alpha * 0.85);
+          } else {
+            sctx.beginPath();
+            sctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+            sctx.fillStyle = `rgba(${dotColor}, ${f.alpha * (isDark ? 0.82 : 0.58)})`;
+            sctx.fill();
+
+            if (f.r > 2.6) {
+              sctx.beginPath();
+              sctx.arc(f.x, f.y, f.r * 0.52, 0, Math.PI * 2);
+              sctx.fillStyle = `rgba(255, 255, 255, ${f.alpha * 0.9})`;
+              sctx.fill();
+            }
+          }
+        }
+
+        // 點擊聖誕球噴出的小雪花
+        for (let i = burstFlakes.length - 1; i >= 0; i--) {
+          const b = burstFlakes[i];
+          b.x += b.vx;
+          b.y += b.vy;
+          b.vy += 0.04;
+          b.life -= 0.022;
+          if (b.life <= 0) {
+            burstFlakes.splice(i, 1);
+            continue;
+          }
+          drawCrystal(b.x, b.y, b.r, b.rot + b.life * 3, crystalColor, b.life);
+        }
+      }
+
+      function tickSnow() {
+        drawSnowFrame();
+        snowRaf = requestAnimationFrame(tickSnow);
+      }
+
+      function startSnow() {
+        if (snowRaf) return;
+        if (reduceMotionSnow.matches) {
+          drawSnowFrame();
+          return;
+        }
+        snowRaf = requestAnimationFrame(tickSnow);
+      }
+
+      function stopSnow() {
+        if (snowRaf) {
+          cancelAnimationFrame(snowRaf);
+          snowRaf = null;
+        }
+      }
+
+      resizeSnow();
+      const flakeCount = snowW < 500 ? 38 : 54;
+      for (let i = 0; i < flakeCount; i++) {
+        flakes.push(createFlake(true));
+      }
+      startSnow();
+
+      window.addEventListener('resize', resizeSnow);
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) stopSnow();
+        else startSnow();
+      });
+
+      if (ornamentStage) {
+        ornamentStage.addEventListener('click', () => {
+          ornamentStage.classList.remove('ornament-swing');
+          void ornamentStage.offsetWidth;
+          ornamentStage.classList.add('ornament-swing');
+          setTimeout(() => ornamentStage.classList.remove('ornament-swing'), 1200);
+
+          const rect = ornamentStage.getBoundingClientRect();
+          const cx = rect.left + rect.width / 2;
+          const cy = rect.top + rect.height / 2;
+          for (let i = 0; i < 8; i++) {
+            const angle = (Math.PI * 2 * i) / 8 + (Math.random() - 0.5) * 0.4;
+            const speed = 1.4 + Math.random() * 1.8;
+            burstFlakes.push({
+              x: cx,
+              y: cy,
+              vx: Math.cos(angle) * speed,
+              vy: Math.sin(angle) * speed - 1.1,
+              r: 4 + Math.random() * 3,
+              rot: Math.random() * Math.PI,
+              life: 1
+            });
+          }
+          if (typeof playTone === 'function') {
+            playTone(1046, 0.12, 'sine', 0, 0.08);
+            playTone(1318, 0.18, 'sine', 0.07, 0.08);
+          }
+        });
+      }
     }
 
     // --- 淺色 / 深色模式切換（夕陽西下 ⇄ 朝霞日出轉場＋3D 頭像翻牌＋自動跟隨系統） ---
