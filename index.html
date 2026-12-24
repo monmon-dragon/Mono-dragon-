@@ -43,6 +43,9 @@
       }
       const isPreview = localStorage.getItem('monmon_preview_unlocked') === '1';
       window.DARK_PREVIEW_UNLOCKED = !window.DARK_PERSONA_LOCKED || isPreview;
+      if (!window.DARK_PREVIEW_UNLOCKED) {
+        document.documentElement.classList.add('dark-locked');
+      }
 
       const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
       const initialTheme = (window.DARK_PREVIEW_UNLOCKED && prefersDark) ? 'dark' : 'light';
@@ -719,6 +722,11 @@
       66% { transform: rotate(-4.5deg); }
       84% { transform: rotate(2.2deg); }
       100% { transform: rotate(0deg); }
+    }
+
+    /* 深色設定鎖定時完全隱藏切換按鈕（僅保留 ?preview=naijiu 預覽入口） */
+    html.dark-locked #themeToggleBtn {
+      display: none !important;
     }
 
     /* 聖誕音樂盒按鈕（僅 CHRISTMAS_MODE 顯示） */
@@ -1505,16 +1513,14 @@
     const colorSchemeQuery = window.matchMedia('(prefers-color-scheme: dark)');
     const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
     let lastSystemDark = colorSchemeQuery.matches;
-    let lockTapCount = 0;
-    let lockTapTimer = null;
     let isThemeTransitioning = false;
 
     function syncThemeButton(theme) {
       if (!window.DARK_PREVIEW_UNLOCKED) {
-        themeIcon.textContent = '🔒';
-        themeLabel.textContent = '深夜籌備';
+        document.documentElement.classList.add('dark-locked');
         return;
       }
+      document.documentElement.classList.remove('dark-locked');
       const isDark = theme === 'dark';
       themeIcon.textContent = isDark ? '☀️' : '🌙';
       themeLabel.textContent = isDark ? '淺色' : '深色';
@@ -1640,29 +1646,7 @@
     applyTheme(colorSchemeQuery.matches ? 'dark' : 'light');
 
     themeToggleBtn.addEventListener('click', () => {
-      if (!window.DARK_PREVIEW_UNLOCKED) {
-        lockTapCount++;
-        clearTimeout(lockTapTimer);
-        if (lockTapCount >= 5) {
-          lockTapCount = 0;
-          window.DARK_PREVIEW_UNLOCKED = true;
-          localStorage.setItem('monmon_preview_unlocked', '1');
-          const sysDark = colorSchemeQuery.matches;
-          lastSystemDark = sysDark;
-          transitionTheme(sysDark ? 'dark' : 'light');
-          const fb = document.getElementById('feedbackText');
-          if (fb) {
-            fb.textContent = sysDark
-              ? '✨ 已解鎖！已跟隨手機深色切換為奶酒！'
-              : '✨ 已解鎖！現在會跟隨手機深淺色（也可點按鈕手動切換）';
-          }
-          return;
-        }
-        lockTapTimer = setTimeout(() => { lockTapCount = 0; }, 2200);
-        const fb = document.getElementById('feedbackText');
-        if (fb) fb.textContent = '🔒 深夜模式神秘新設定籌備中，敬請期待！';
-        return;
-      }
+      if (!window.DARK_PREVIEW_UNLOCKED) return;
       const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
       transitionTheme(next);
     });
