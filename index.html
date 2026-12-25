@@ -770,6 +770,112 @@
       animation: musicNoteBounce 0.9s ease-in-out infinite;
     }
 
+    /* 橫向／寬螢幕 Bento 手帳拼貼方塊排版（手機橫放 >= 640px、平板、電腦） */
+    .bento-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1.25rem;
+    }
+    .bento-links-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.75rem;
+    }
+    .bento-events-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.625rem;
+    }
+
+    @media (min-width: 640px) {
+      main.bento-shell {
+        max-width: 920px;
+      }
+      .bento-grid {
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        gap: 1.15rem;
+        align-items: stretch;
+      }
+      .bento-grid > .bento-hero {
+        grid-column: span 6 / span 6;
+        margin-top: 0;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+      .bento-grid > .bento-hug {
+        grid-column: span 6 / span 6;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+      .bento-grid > .bento-rank {
+        grid-column: span 5 / span 5;
+        display: flex;
+        flex-direction: column;
+      }
+      .bento-grid > .bento-links {
+        grid-column: span 7 / span 7;
+        display: flex;
+        flex-direction: column;
+      }
+      .bento-links-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.75rem;
+        flex: 1;
+      }
+      .bento-links-grid > .bento-link-featured {
+        grid-column: span 2 / span 2;
+      }
+      /* 橫向小方塊社群卡：上圖示＋下文字的可愛 Bento 卡片樣式 */
+      .bento-links-grid .bento-tile-link {
+        flex-direction: column;
+        align-items: stretch;
+        justify-content: space-between;
+        gap: 0.7rem;
+        padding: 0.85rem 0.95rem;
+        height: 100%;
+      }
+      .bento-links-grid .bento-tile-link .bento-tile-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        width: 100%;
+      }
+      .bento-links-grid .bento-tile-link .bento-tile-chevron-inline {
+        display: none;
+      }
+      .bento-links-grid .bento-tile-link .bento-tile-chevron-top {
+        display: inline-block;
+      }
+      .bento-links-grid .bento-tile-link .bento-tile-body {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.65rem;
+        width: 100%;
+        min-width: 0;
+      }
+      .bento-grid > .bento-events {
+        grid-column: span 8 / span 8;
+      }
+      .bento-grid > .bento-rules {
+        grid-column: span 4 / span 4;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+    }
+
+    @media (min-width: 820px) {
+      .bento-grid {
+        gap: 1.35rem;
+      }
+      .bento-events-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
     @media (prefers-reduced-motion: reduce) {
       .sunset-stage,
       main.page-sunset-morph,
@@ -792,10 +898,10 @@
   <!-- 聖誕飄雪畫布（僅 CHRISTMAS_MODE 開啟時顯示） -->
   <canvas id="snowCanvas" aria-hidden="true"></canvas>
 
-  <main class="w-full max-w-[430px] mx-auto space-y-6 relative z-10">
+  <main class="bento-shell w-full max-w-[430px] mx-auto relative z-10">
 
     <!-- 頂部快捷工具列：聖誕音樂盒＋深淺色切換＋音效開關＋現場掃碼名片 -->
-    <div class="flex items-center justify-between flex-wrap gap-1.5 pb-4">
+    <div class="flex items-center justify-between flex-wrap gap-1.5 pb-5">
       <button id="xmasMusicBtn"
               type="button"
               aria-pressed="false"
@@ -836,153 +942,156 @@
       </div>
     </div>
 
-    <!-- 1. 個人名片主卡（含右上角專屬小龍貼紙） -->
-    <section class="sticker-card p-5 pt-6 relative mt-3">
-      <!-- 微斜貼紙狀態標籤 -->
-      <div id="heroBadge"
-           class="absolute -top-3.5 left-5 -rotate-2 text-white border-2 px-3 py-0.5 rounded-full text-xs font-black tracking-wide"
-           style="background: var(--hero-badge-bg); border-color: var(--hero-badge-border); box-shadow: 2px 2px 0 var(--hero-badge-shadow);">
-        🎄 深藍小龍・聖誕快樂！
-      </div>
+    <div class="bento-grid">
 
-      <!-- 角落裝飾貼紙 -->
-      <img id="heroCornerSticker"
-           src="assets/stickers/1.webp"
-           alt=""
-           aria-hidden="true"
-           width="80"
-           height="80"
-           onerror="this.style.display='none'"
-           class="die-cut-sticker absolute -top-7 -right-3 w-20 h-20 object-contain rotate-6 pointer-events-none" />
-
-      <!-- 頭像與名字（圓形外框裁切；聖誕模式自動變身搖曳聖誕球！） -->
-      <div class="hero-profile-row flex items-center gap-4 mt-1 mb-4 pr-10">
-        <div id="ornamentStage" class="ornament-stage relative shrink-0" title="點一下搖晃聖誕球！">
-          <!-- 聖誕球金色球帽＋吊環＋紅蝴蝶結 -->
-          <svg class="ornament-cap" viewBox="0 0 64 40" width="56" height="35" aria-hidden="true">
-            <defs>
-              <linearGradient id="ornGoldGrad" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stop-color="#FEF08A"/>
-                <stop offset="55%" stop-color="#FACC15"/>
-                <stop offset="100%" stop-color="#D97706"/>
-              </linearGradient>
-            </defs>
-            <line x1="32" y1="0" x2="32" y2="7" stroke="#D97706" stroke-width="2.2" stroke-linecap="round"/>
-            <circle cx="32" cy="11.5" r="4.8" fill="none" stroke="#F59E0B" stroke-width="2.6"/>
-            <circle cx="32" cy="11.5" r="4.8" fill="none" stroke="#0F2B5C" stroke-width="1" opacity="0.5"/>
-            <path d="M20 26 L22 17 C22 15.8 23.2 15 24.5 15 L39.5 15 C40.8 15 42 15.8 42 17 L44 26 Z"
-                  fill="url(#ornGoldGrad)" stroke="#0F2B5C" stroke-width="2.2" stroke-linejoin="round"/>
-            <line x1="25.5" y1="18.2" x2="24.5" y2="23" stroke="#FEF9C3" stroke-width="2" stroke-linecap="round" opacity="0.9"/>
-            <rect x="19" y="23.5" width="26" height="4.8" rx="2.4" fill="#FDE047" stroke="#0F2B5C" stroke-width="2"/>
-            <!-- 可愛紅色蝴蝶結 -->
-            <path d="M31 27.5 C24 22.5 16.5 24.5 17.8 29.8 C19 34.4 26.2 33.8 31 29.6 Z"
-                  fill="#EF4444" stroke="#0F2B5C" stroke-width="2" stroke-linejoin="round"/>
-            <path d="M33 27.5 C40 22.5 47.5 24.5 46.2 29.8 C45 34.4 37.8 33.8 33 29.6 Z"
-                  fill="#EF4444" stroke="#0F2B5C" stroke-width="2" stroke-linejoin="round"/>
-            <path d="M29.5 30 L23.5 38.2 L28.2 36.8 L31.2 31.2"
-                  fill="#DC2626" stroke="#0F2B5C" stroke-width="1.8" stroke-linejoin="round"/>
-            <path d="M34.5 30 L40.5 38.2 L35.8 36.8 L32.8 31.2"
-                  fill="#DC2626" stroke="#0F2B5C" stroke-width="1.8" stroke-linejoin="round"/>
-            <circle cx="32" cy="28.6" r="3.4" fill="#FACC15" stroke="#0F2B5C" stroke-width="2"/>
-          </svg>
-          <div id="heroAvatarWrap" class="ornament-ball w-24 h-24 shrink-0 rounded-full overflow-hidden border-[3px] relative" style="border-color: var(--card-border);">
-            <img id="heroAvatar"
-                 src="assets/avatar.webp?v=2"
-                 alt="孟孟 MonMon"
-                 width="96"
-                 height="96"
-                 decoding="async"
-                 class="w-full h-full object-cover block"
-                 onerror="this.onerror=null; this.src='assets/stickers/1.webp';" />
-            <div class="ornament-gloss" aria-hidden="true"></div>
-            <div class="ornament-frost" aria-hidden="true"></div>
-          </div>
+      <!-- 1. 個人名片主卡（含右上角專屬小龍貼紙） -->
+      <section class="bento-hero sticker-card p-5 pt-6 relative mt-2 sm:mt-0">
+        <!-- 微斜貼紙狀態標籤 -->
+        <div id="heroBadge"
+             class="absolute -top-3.5 left-5 -rotate-2 text-white border-2 px-3 py-0.5 rounded-full text-xs font-black tracking-wide"
+             style="background: var(--hero-badge-bg); border-color: var(--hero-badge-border); box-shadow: 2px 2px 0 var(--hero-badge-shadow);">
+          🎄 深藍小龍・聖誕快樂！
         </div>
-        <div class="min-w-0">
-          <p id="heroEnName" class="font-en text-xs font-extrabold tracking-widest t-brand">MONMON</p>
-          <h1 id="heroName" class="text-2xl font-black t-main leading-tight">孟孟</h1>
-          <span id="heroTag" class="info-pill inline-block mt-1.5 text-[11px] font-bold border px-2.5 py-0.5 rounded-full">
-            小藍龍 / 高雄出沒
-          </span>
-        </div>
-      </div>
 
-      <!-- 自介便條框 -->
-      <div class="soft-box border-2 border-dashed rounded-2xl p-3.5 text-[13px] t-body leading-relaxed space-y-1">
-        <p id="heroBioTitle" class="font-bold t-accent">嗷嗚！我是超喜歡抱抱與貼貼的深藍色小龍孟孟</p>
-        <p id="heroBioText" class="text-xs">平日認真生活，假日變身軟綿綿大龍龍出沒各大獸展。歡迎捕捉合照與拍打餵食，一起簽收特大號龍龍抱抱！</p>
-      </div>
-    </section>
+        <!-- 角落裝飾貼紙 -->
+        <img id="heroCornerSticker"
+             src="assets/stickers/1.webp"
+             alt=""
+             aria-hidden="true"
+             width="80"
+             height="80"
+             onerror="this.style.display='none'"
+             class="die-cut-sticker absolute -top-7 -right-3 w-20 h-20 object-contain rotate-6 pointer-events-none" />
 
-    <!-- 2. 互動抱抱＋專屬貼紙表情＋貼圖圖鑑＋TOP 10 簽到榜 -->
-    <section class="sticker-card p-4 space-y-4 relative">
-      <div class="relative">
-        <div id="hugParticles" class="absolute inset-0 pointer-events-none overflow-visible"></div>
-
-        <div class="flex items-center gap-2.5">
-          <!-- 即時切換表情的貼圖小窗 -->
-          <div class="reaction-box w-14 h-14 shrink-0 rounded-2xl border-2 flex items-center justify-center overflow-hidden">
-            <img id="reactionSticker"
-                 src="assets/stickers/1.webp"
-                 alt="小藍龍反應"
-                 width="48"
-                 height="48"
-                 onerror="this.style.display='none'"
-                 class="w-12 h-12 object-contain" />
+        <!-- 頭像與名字（圓形外框裁切；聖誕模式自動變身搖曳聖誕球！） -->
+        <div class="hero-profile-row flex items-center gap-4 mt-1 mb-4 pr-10 sm:pr-6">
+          <div id="ornamentStage" class="ornament-stage relative shrink-0" title="點一下搖晃聖誕球！">
+            <!-- 聖誕球金色球帽＋吊環＋紅蝴蝶結 -->
+            <svg class="ornament-cap" viewBox="0 0 64 40" width="56" height="35" aria-hidden="true">
+              <defs>
+                <linearGradient id="ornGoldGrad" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#FEF08A"/>
+                  <stop offset="55%" stop-color="#FACC15"/>
+                  <stop offset="100%" stop-color="#D97706"/>
+                </linearGradient>
+              </defs>
+              <line x1="32" y1="0" x2="32" y2="7" stroke="#D97706" stroke-width="2.2" stroke-linecap="round"/>
+              <circle cx="32" cy="11.5" r="4.8" fill="none" stroke="#F59E0B" stroke-width="2.6"/>
+              <circle cx="32" cy="11.5" r="4.8" fill="none" stroke="#0F2B5C" stroke-width="1" opacity="0.5"/>
+              <path d="M20 26 L22 17 C22 15.8 23.2 15 24.5 15 L39.5 15 C40.8 15 42 15.8 42 17 L44 26 Z"
+                    fill="url(#ornGoldGrad)" stroke="#0F2B5C" stroke-width="2.2" stroke-linejoin="round"/>
+              <line x1="25.5" y1="18.2" x2="24.5" y2="23" stroke="#FEF9C3" stroke-width="2" stroke-linecap="round" opacity="0.9"/>
+              <rect x="19" y="23.5" width="26" height="4.8" rx="2.4" fill="#FDE047" stroke="#0F2B5C" stroke-width="2"/>
+              <!-- 可愛紅色蝴蝶結 -->
+              <path d="M31 27.5 C24 22.5 16.5 24.5 17.8 29.8 C19 34.4 26.2 33.8 31 29.6 Z"
+                    fill="#EF4444" stroke="#0F2B5C" stroke-width="2" stroke-linejoin="round"/>
+              <path d="M33 27.5 C40 22.5 47.5 24.5 46.2 29.8 C45 34.4 37.8 33.8 33 29.6 Z"
+                    fill="#EF4444" stroke="#0F2B5C" stroke-width="2" stroke-linejoin="round"/>
+              <path d="M29.5 30 L23.5 38.2 L28.2 36.8 L31.2 31.2"
+                    fill="#DC2626" stroke="#0F2B5C" stroke-width="1.8" stroke-linejoin="round"/>
+              <path d="M34.5 30 L40.5 38.2 L35.8 36.8 L32.8 31.2"
+                    fill="#DC2626" stroke="#0F2B5C" stroke-width="1.8" stroke-linejoin="round"/>
+              <circle cx="32" cy="28.6" r="3.4" fill="#FACC15" stroke="#0F2B5C" stroke-width="2"/>
+            </svg>
+            <div id="heroAvatarWrap" class="ornament-ball w-24 h-24 shrink-0 rounded-full overflow-hidden border-[3px] relative" style="border-color: var(--card-border);">
+              <img id="heroAvatar"
+                   src="assets/avatar.webp?v=2"
+                   alt="孟孟 MonMon"
+                   width="96"
+                   height="96"
+                   decoding="async"
+                   class="w-full h-full object-cover block"
+                   onerror="this.onerror=null; this.src='assets/stickers/1.webp';" />
+              <div class="ornament-gloss" aria-hidden="true"></div>
+              <div class="ornament-frost" aria-hidden="true"></div>
+            </div>
           </div>
-
-          <!-- 主抱抱按鈕 -->
-          <button id="hugBtn"
-                  type="button"
-                  class="hug-btn flex-1 text-white py-3 px-4 font-black text-sm flex items-center justify-between cursor-pointer">
-            <span class="text-left leading-tight">
-              簽收特大號<br>龍龍抱抱
+          <div class="min-w-0">
+            <p id="heroEnName" class="font-en text-xs font-extrabold tracking-widest t-brand">MONMON</p>
+            <h1 id="heroName" class="text-2xl font-black t-main leading-tight">孟孟</h1>
+            <span id="heroTag" class="info-pill inline-block mt-1.5 text-[11px] font-bold border px-2.5 py-0.5 rounded-full">
+              小藍龍 / 高雄出沒
             </span>
-            <span class="hug-count-badge font-en text-base font-extrabold px-3 py-1 rounded-xl" id="hugCount">...</span>
-          </button>
-        </div>
-
-        <!-- 狀態回饋列 -->
-        <div class="mt-2.5 px-1 flex items-center justify-between gap-2 text-xs">
-          <span id="feedbackText" class="font-bold t-accent">點按鈕收下抱抱，會彈出小藍龍貼圖喔！</span>
-          <span id="comboBadge" class="hidden shrink-0 font-en font-extrabold text-[11px] bg-[#F97316] text-white px-2 py-0.5 rounded-full">x2</span>
-        </div>
-
-        <!-- 17 張專屬貼圖收集進度條 -->
-        <button id="openDexBtn"
-                type="button"
-                class="soft-box-btn mt-3 w-full border-2 rounded-2xl px-3 py-2 flex items-center gap-2.5 text-left transition cursor-pointer group">
-          <span class="shrink-0 text-[11px] font-black t-main">貼圖圖鑑</span>
-          <div class="flex-1 h-2 rounded-full overflow-hidden" style="background: var(--progress-track);">
-            <div id="dexProgressBar" class="h-full rounded-full transition-all duration-300" style="width: 6%; background: var(--accent-fill);"></div>
           </div>
-          <span id="dexCountText" class="shrink-0 font-en text-[11px] font-extrabold t-accent">1 / 17</span>
-          <span class="shrink-0 text-[11px] font-black t-brand group-hover:translate-x-0.5 transition-transform">查看 ›</span>
-        </button>
-      </div>
+        </div>
 
-      <!-- 暱稱簽到區 -->
-      <div class="pt-3 border-t-2 border-dashed divider-dashed space-y-2">
-        <div class="flex items-center gap-2">
-          <input id="nicknameInput"
-                 type="text"
-                 maxlength="12"
-                 placeholder="輸入暱稱簽到上榜（限填一次）"
-                 class="nickname-field flex-1 min-w-0 border-2 rounded-xl px-3 py-2 text-xs font-bold outline-none transition" />
-          <button id="saveNameBtn"
+        <!-- 自介便條框 -->
+        <div class="soft-box border-2 border-dashed rounded-2xl p-3.5 text-[13px] t-body leading-relaxed space-y-1">
+          <p id="heroBioTitle" class="font-bold t-accent">嗷嗚！我是超喜歡抱抱與貼貼的深藍色小龍孟孟</p>
+          <p id="heroBioText" class="text-xs">平日認真生活，假日變身軟綿綿大龍龍出沒各大獸展。歡迎捕捉合照與拍打餵食，一起簽收特大號龍龍抱抱！</p>
+        </div>
+      </section>
+
+      <!-- 2A. 互動抱抱＋貼圖圖鑑＋暱稱簽到方塊 -->
+      <section class="bento-hug sticker-card p-4 sm:p-5 space-y-4 relative z-20">
+        <div class="relative">
+          <div id="hugParticles" class="absolute inset-0 pointer-events-none overflow-visible"></div>
+
+          <div class="flex items-center gap-2.5">
+            <!-- 即時切換表情的貼圖小窗 -->
+            <div class="reaction-box w-14 h-14 shrink-0 rounded-2xl border-2 flex items-center justify-center overflow-hidden">
+              <img id="reactionSticker"
+                   src="assets/stickers/1.webp"
+                   alt="小藍龍反應"
+                   width="48"
+                   height="48"
+                   onerror="this.style.display='none'"
+                   class="w-12 h-12 object-contain" />
+            </div>
+
+            <!-- 主抱抱按鈕 -->
+            <button id="hugBtn"
+                    type="button"
+                    class="hug-btn flex-1 text-white py-3 px-4 font-black text-sm flex items-center justify-between cursor-pointer">
+              <span class="text-left leading-tight">
+                簽收特大號<br>龍龍抱抱
+              </span>
+              <span class="hug-count-badge font-en text-base font-extrabold px-3 py-1 rounded-xl" id="hugCount">...</span>
+            </button>
+          </div>
+
+          <!-- 狀態回饋列 -->
+          <div class="mt-2.5 px-1 flex items-center justify-between gap-2 text-xs">
+            <span id="feedbackText" class="font-bold t-accent">點按鈕收下抱抱，會彈出小藍龍貼圖喔！</span>
+            <span id="comboBadge" class="hidden shrink-0 font-en font-extrabold text-[11px] bg-[#F97316] text-white px-2 py-0.5 rounded-full">x2</span>
+          </div>
+
+          <!-- 17 張專屬貼圖收集進度條 -->
+          <button id="openDexBtn"
                   type="button"
-                  class="orange-btn shrink-0 border-2 font-black text-xs px-3.5 py-2 rounded-xl transition active:scale-95 cursor-pointer disabled:cursor-default">
-            簽到留名
+                  class="soft-box-btn mt-3 w-full border-2 rounded-2xl px-3 py-2 flex items-center gap-2.5 text-left transition cursor-pointer group">
+            <span class="shrink-0 text-[11px] font-black t-main">貼圖圖鑑</span>
+            <div class="flex-1 h-2 rounded-full overflow-hidden" style="background: var(--progress-track);">
+              <div id="dexProgressBar" class="h-full rounded-full transition-all duration-300" style="width: 6%; background: var(--accent-fill);"></div>
+            </div>
+            <span id="dexCountText" class="shrink-0 font-en text-[11px] font-extrabold t-accent">1 / 17</span>
+            <span class="shrink-0 text-[11px] font-black t-brand group-hover:translate-x-0.5 transition-transform">查看 ›</span>
           </button>
         </div>
-        <div id="mySignStatus" class="text-[11px] t-muted flex items-center justify-between px-0.5 font-medium">
-          <span>不留名也能按抱抱，留名後可累積個人排行！</span>
-        </div>
-      </div>
 
-      <!-- TOP 10 排行榜 -->
-      <div class="pt-3 border-t-2 border-dashed divider-dashed">
-        <div class="flex items-center justify-between mb-2.5">
+        <!-- 暱稱簽到區 -->
+        <div class="pt-3 border-t-2 border-dashed divider-dashed space-y-2">
+          <div class="flex items-center gap-2">
+            <input id="nicknameInput"
+                   type="text"
+                   maxlength="12"
+                   placeholder="輸入暱稱簽到上榜（限填一次）"
+                   class="nickname-field flex-1 min-w-0 border-2 rounded-xl px-3 py-2 text-xs font-bold outline-none transition" />
+            <button id="saveNameBtn"
+                    type="button"
+                    class="orange-btn shrink-0 border-2 font-black text-xs px-3.5 py-2 rounded-xl transition active:scale-95 cursor-pointer disabled:cursor-default">
+              簽到留名
+            </button>
+          </div>
+          <div id="mySignStatus" class="text-[11px] t-muted flex items-center justify-between px-0.5 font-medium">
+            <span>不留名也能按抱抱，留名後可累積個人排行！</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2B. TOP 10 簽到榜獨立方塊 -->
+      <section class="bento-rank sticker-card p-4 sm:p-5">
+        <div class="flex items-center justify-between mb-3">
           <span class="font-black text-xs t-main flex items-center gap-1.5">
             <span class="bg-[#FEF3C7] text-[#B45309] border border-[#FCD34D] px-1.5 py-0.5 rounded-md font-en text-[10px]">TOP 10</span>
             <span>龍龍貼貼簽到榜</span>
@@ -991,163 +1100,180 @@
             展開全部
           </button>
         </div>
-        <div id="leaderboardList" class="space-y-1.5 text-xs">
+        <div id="leaderboardList" class="space-y-2 text-xs">
           <div class="text-center t-muted py-2 text-[11px]">載入榜單中...</div>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <!-- 3. 社群傳送門 -->
-    <section class="space-y-3">
-      <div class="flex items-center gap-2 px-1">
-        <span class="font-en text-xs font-extrabold tracking-wider text-white px-2.5 py-0.5 rounded-full" style="background: var(--section-badge-bg);">LINKS</span>
-        <span class="text-xs font-bold t-muted">來這裡找孟孟玩</span>
-      </div>
+      <!-- 3. 社群傳送門（橫向時化為一格一格 Bento 拼貼小塊） -->
+      <section class="bento-links space-y-3">
+        <div class="flex items-center gap-2 px-1">
+          <span class="font-en text-xs font-extrabold tracking-wider text-white px-2.5 py-0.5 rounded-full" style="background: var(--section-badge-bg);">LINKS</span>
+          <span class="text-xs font-bold t-muted">來這裡找孟孟玩</span>
+        </div>
 
-      <div class="space-y-3">
-        <!-- Facebook 粉絲專頁 -->
-        <a href="https://www.facebook.com/share/18mer8pJ4H/?mibextid=wwXIfr" target="_blank" rel="noopener noreferrer"
-           class="sticker-link p-3.5 flex items-center justify-between group">
-          <div class="flex items-center gap-3.5">
-            <div class="w-11 h-11 rounded-xl bg-[#EFF6FF] border-2 border-[#BFDBFE] text-[#1877F2] flex items-center justify-center shrink-0">
-              <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
-              </svg>
-            </div>
-            <div>
-              <div class="font-black text-[15px] t-main flex items-center gap-1.5">
-                <span>Facebook 粉絲專頁</span>
-                <span class="text-[10px] font-black bg-[#F97316] text-white px-1.5 py-0.5 rounded-md">主推</span>
-              </div>
-              <div class="text-xs t-muted">日常更新與活動合照發布</div>
-            </div>
-          </div>
-          <span class="font-en font-black t-accent text-base group-hover:translate-x-0.5 transition-transform">›</span>
-        </a>
-
-        <!-- 個人 Facebook -->
-        <a href="https://www.facebook.com/share/19djCGv7i7/?mibextid=wwXIfr" target="_blank" rel="noopener noreferrer"
-           class="sticker-link p-3.5 flex items-center justify-between group">
-          <div class="flex items-center gap-3.5">
-            <div class="w-11 h-11 rounded-xl bg-[#F0F9FF] border-2 border-[#BAE6FD] text-[#0284C7] flex items-center justify-center shrink-0">
-              <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
-              </svg>
-            </div>
-            <div>
-              <div class="font-black text-[15px] t-main">個人 Facebook</div>
-              <div class="text-xs t-muted">日常生活動態與交流</div>
-            </div>
-          </div>
-          <span class="font-en font-black t-accent text-base group-hover:translate-x-0.5 transition-transform">›</span>
-        </a>
-
-        <!-- Instagram -->
-        <a href="https://www.instagram.com/lumengxuan69" target="_blank" rel="noopener noreferrer"
-           class="sticker-link p-3.5 flex items-center justify-between group">
-          <div class="flex items-center gap-3.5">
-            <div class="w-11 h-11 rounded-xl bg-[#FDF2F8] border-2 border-[#FBCFE8] text-[#E4405F] flex items-center justify-center shrink-0">
-              <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.09-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28-.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
-              </svg>
-            </div>
-            <div>
-              <div class="font-black text-[15px] t-main">Instagram</div>
-              <div class="text-xs t-muted">@lumengxuan69 · 限動與毛照圖輯</div>
-            </div>
-          </div>
-          <span class="font-en font-black t-accent text-base group-hover:translate-x-0.5 transition-transform">›</span>
-        </a>
-
-        <!-- Threads -->
-        <a href="https://www.threads.net/@lumengxuan69" target="_blank" rel="noopener noreferrer"
-           class="sticker-link p-3.5 flex items-center justify-between group">
-          <div class="flex items-center gap-3.5">
-            <div class="threads-icon w-11 h-11 rounded-xl border-2 flex items-center justify-center font-en font-black text-lg shrink-0">
-              @
-            </div>
-            <div>
-              <div class="font-black text-[15px] t-main">Threads</div>
-              <div class="text-xs t-muted">@lumengxuan69 · 龍龍碎碎念日常</div>
-            </div>
-          </div>
-          <span class="font-en font-black t-accent text-base group-hover:translate-x-0.5 transition-transform">›</span>
-        </a>
-
-        <!-- X (Twitter)：外觀完全看不出來，往左滑動才會出現「裏推（騙人的）」 -->
-        <div id="secretXSlider" class="secret-slider">
-          <!-- 第 1 張：正常 X 本體 -->
-          <a href="https://x.com/monodragon_0412" target="_blank" rel="noopener noreferrer"
-             class="secret-slide-item sticker-link p-3.5 flex items-center justify-between group">
-            <div class="flex items-center gap-3.5">
-              <div class="w-11 h-11 rounded-xl bg-[#0F172A] border-2 border-[#334155] text-white flex items-center justify-center shrink-0">
-                <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+        <div class="bento-links-grid">
+          <!-- Facebook 粉絲專頁（橫向時為主打雙格寬方塊） -->
+          <a href="https://www.facebook.com/share/18mer8pJ4H/?mibextid=wwXIfr" target="_blank" rel="noopener noreferrer"
+             class="bento-link-featured sticker-link p-3.5 flex items-center justify-between group">
+            <div class="flex items-center gap-3.5 min-w-0">
+              <div class="w-11 h-11 rounded-xl bg-[#EFF6FF] border-2 border-[#BFDBFE] text-[#1877F2] flex items-center justify-center shrink-0">
+                <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
                 </svg>
               </div>
-              <div>
-                <div class="font-black text-[15px] t-main">X (Twitter)</div>
-                <div class="text-xs t-muted">@monodragon_0412 · 獸展紀錄與返圖</div>
+              <div class="min-w-0">
+                <div class="font-black text-[15px] t-main flex items-center gap-1.5">
+                  <span class="truncate">Facebook 粉絲專頁</span>
+                  <span class="shrink-0 text-[10px] font-black bg-[#F97316] text-white px-1.5 py-0.5 rounded-md">主推</span>
+                </div>
+                <div class="text-xs t-muted truncate">日常更新與活動合照發布</div>
               </div>
             </div>
-            <span class="font-en font-black t-accent text-base group-hover:translate-x-0.5 transition-transform">›</span>
+            <span class="font-en font-black t-accent text-base group-hover:translate-x-0.5 transition-transform shrink-0 ml-2">›</span>
           </a>
 
-          <!-- 第 2 張：隱藏裏推（騙人的） -->
-          <button type="button"
-                  id="fakeSecretXBtn"
-                  class="secret-slide-item sticker-link sticker-link-secret p-3.5 flex items-center justify-between text-left cursor-pointer">
-            <div class="flex items-center gap-3.5">
-              <div class="w-11 h-11 rounded-xl bg-[#E11D48] border-2 border-[#881337] text-white flex items-center justify-center shrink-0">
-                <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
-                </svg>
-              </div>
-              <div>
-                <div class="font-black text-[15px] flex items-center gap-1.5" style="color: var(--secret-title);">
-                  <span>X 裏推帳號</span>
-                  <span class="text-[10px] font-black bg-[#E11D48] text-white px-1.5 py-0.5 rounded-md">18+ 禁區？</span>
+          <!-- 個人 Facebook -->
+          <a href="https://www.facebook.com/share/19djCGv7i7/?mibextid=wwXIfr" target="_blank" rel="noopener noreferrer"
+             class="bento-tile-link sticker-link p-3.5 flex items-center justify-between group">
+            <div class="bento-tile-body flex items-center gap-3.5 min-w-0">
+              <div class="bento-tile-top">
+                <div class="w-11 h-11 rounded-xl bg-[#F0F9FF] border-2 border-[#BAE6FD] text-[#0284C7] flex items-center justify-center shrink-0">
+                  <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+                  </svg>
                 </div>
-                <div class="text-xs font-bold" style="color: var(--secret-sub);">@monodragon_secret · 點擊解鎖隱藏內容</div>
+                <span class="bento-tile-chevron-top hidden font-en font-black t-accent text-base group-hover:translate-x-0.5 transition-transform">›</span>
+              </div>
+              <div class="min-w-0 w-full">
+                <div class="font-black text-[15px] sm:text-sm t-main truncate">個人 Facebook</div>
+                <div class="text-xs sm:text-[11px] t-muted truncate">日常生活動態與交流</div>
               </div>
             </div>
-            <span class="font-en font-black text-[#E11D48] text-base">›</span>
-          </button>
+            <span class="bento-tile-chevron-inline font-en font-black t-accent text-base group-hover:translate-x-0.5 transition-transform shrink-0 ml-2">›</span>
+          </a>
+
+          <!-- Instagram -->
+          <a href="https://www.instagram.com/lumengxuan69" target="_blank" rel="noopener noreferrer"
+             class="bento-tile-link sticker-link p-3.5 flex items-center justify-between group">
+            <div class="bento-tile-body flex items-center gap-3.5 min-w-0">
+              <div class="bento-tile-top">
+                <div class="w-11 h-11 rounded-xl bg-[#FDF2F8] border-2 border-[#FBCFE8] text-[#E4405F] flex items-center justify-center shrink-0">
+                  <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.09-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28-.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
+                  </svg>
+                </div>
+                <span class="bento-tile-chevron-top hidden font-en font-black t-accent text-base group-hover:translate-x-0.5 transition-transform">›</span>
+              </div>
+              <div class="min-w-0 w-full">
+                <div class="font-black text-[15px] sm:text-sm t-main truncate">Instagram</div>
+                <div class="text-xs sm:text-[11px] t-muted truncate">@lumengxuan69 · 毛照圖輯</div>
+              </div>
+            </div>
+            <span class="bento-tile-chevron-inline font-en font-black t-accent text-base group-hover:translate-x-0.5 transition-transform shrink-0 ml-2">›</span>
+          </a>
+
+          <!-- Threads -->
+          <a href="https://www.threads.net/@lumengxuan69" target="_blank" rel="noopener noreferrer"
+             class="bento-tile-link sticker-link p-3.5 flex items-center justify-between group">
+            <div class="bento-tile-body flex items-center gap-3.5 min-w-0">
+              <div class="bento-tile-top">
+                <div class="threads-icon w-11 h-11 rounded-xl border-2 flex items-center justify-center font-en font-black text-lg shrink-0">
+                  @
+                </div>
+                <span class="bento-tile-chevron-top hidden font-en font-black t-accent text-base group-hover:translate-x-0.5 transition-transform">›</span>
+              </div>
+              <div class="min-w-0 w-full">
+                <div class="font-black text-[15px] sm:text-sm t-main truncate">Threads</div>
+                <div class="text-xs sm:text-[11px] t-muted truncate">@lumengxuan69 · 碎碎念日常</div>
+              </div>
+            </div>
+            <span class="bento-tile-chevron-inline font-en font-black t-accent text-base group-hover:translate-x-0.5 transition-transform shrink-0 ml-2">›</span>
+          </a>
+
+          <!-- X (Twitter)：外觀完全看不出來，往左滑動才會出現「裏推（騙人的）」 -->
+          <div id="secretXSlider" class="secret-slider min-w-0 h-full">
+            <!-- 第 1 張：正常 X 本體 -->
+            <a href="https://x.com/monodragon_0412" target="_blank" rel="noopener noreferrer"
+               class="secret-slide-item bento-tile-link sticker-link p-3.5 flex items-center justify-between group">
+              <div class="bento-tile-body flex items-center gap-3.5 min-w-0">
+                <div class="bento-tile-top">
+                  <div class="w-11 h-11 rounded-xl bg-[#0F172A] border-2 border-[#334155] text-white flex items-center justify-center shrink-0">
+                    <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+                    </svg>
+                  </div>
+                  <span class="bento-tile-chevron-top hidden font-en font-black t-accent text-base group-hover:translate-x-0.5 transition-transform">›</span>
+                </div>
+                <div class="min-w-0 w-full">
+                  <div class="font-black text-[15px] sm:text-sm t-main truncate">X (Twitter)</div>
+                  <div class="text-xs sm:text-[11px] t-muted truncate">@monodragon_0412 · 獸展返圖</div>
+                </div>
+              </div>
+              <span class="bento-tile-chevron-inline font-en font-black t-accent text-base group-hover:translate-x-0.5 transition-transform shrink-0 ml-2">›</span>
+            </a>
+
+            <!-- 第 2 張：隱藏裏推（騙人的） -->
+            <button type="button"
+                    id="fakeSecretXBtn"
+                    class="secret-slide-item bento-tile-link sticker-link sticker-link-secret p-3.5 flex items-center justify-between text-left cursor-pointer">
+              <div class="bento-tile-body flex items-center gap-3.5 min-w-0">
+                <div class="bento-tile-top">
+                  <div class="w-11 h-11 rounded-xl bg-[#E11D48] border-2 border-[#881337] text-white flex items-center justify-center shrink-0">
+                    <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+                    </svg>
+                  </div>
+                  <span class="bento-tile-chevron-top hidden font-en font-black text-[#E11D48] text-base">›</span>
+                </div>
+                <div class="min-w-0 w-full">
+                  <div class="font-black text-[15px] sm:text-sm flex items-center gap-1.5" style="color: var(--secret-title);">
+                    <span class="truncate">X 裏推帳號</span>
+                    <span class="shrink-0 text-[10px] font-black bg-[#E11D48] text-white px-1.5 py-0.5 rounded-md">18+？</span>
+                  </div>
+                  <div class="text-xs sm:text-[11px] font-bold truncate" style="color: var(--secret-sub);">@monodragon_secret · 點擊解鎖</div>
+                </div>
+              </div>
+              <span class="bento-tile-chevron-inline font-en font-black text-[#E11D48] text-base shrink-0 ml-2">›</span>
+            </button>
+          </div>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <!-- 4. 接下來會去哪裡（直接讀取 Google 試算表 CSV＋過期自動隱藏＋倒數＆日曆）＋ 展會守則 -->
-    <section class="sticker-card p-5 relative space-y-4">
-      <!-- 右上角裝飾貼紙 -->
-      <img id="eventCornerSticker"
-           src="assets/stickers/2.webp"
-           alt=""
-           aria-hidden="true"
-           width="64"
-           height="64"
-           onerror="this.style.display='none'"
-           class="die-cut-sticker absolute -top-7 right-3 w-16 h-16 object-contain -rotate-6 pointer-events-none" />
+      <!-- 4A. 接下來會去哪裡（直接讀取 Google 試算表 CSV＋過期自動隱藏＋倒數＆日曆） -->
+      <section class="bento-events sticker-card p-5 relative">
+        <!-- 右上角裝飾貼紙 -->
+        <img id="eventCornerSticker"
+             src="assets/stickers/2.webp"
+             alt=""
+             aria-hidden="true"
+             width="64"
+             height="64"
+             onerror="this.style.display='none'"
+             class="die-cut-sticker absolute -top-7 right-3 w-16 h-16 object-contain -rotate-6 pointer-events-none" />
 
-      <div>
         <div class="flex items-center gap-2 mb-3">
           <span class="font-en text-[10px] font-extrabold bg-[#F97316] text-white px-2 py-0.5 rounded-full">NEXT</span>
           <h2 class="font-black text-base t-main">接下來會去哪裡</h2>
         </div>
-        <div id="eventList" class="space-y-2.5">
+        <div id="eventList" class="bento-events-grid">
           <div class="text-xs t-muted py-2">正在讀取最新出沒行程...</div>
         </div>
-      </div>
+      </section>
 
-      <!-- 展會守則 -->
-      <div class="pt-3.5 border-t-2 border-dashed divider-dashed">
-        <div class="font-black text-xs t-accent mb-2">展會捕捉小守則</div>
-        <div class="text-xs t-body space-y-1.5 font-medium">
+      <!-- 4B. 展會捕捉小守則（獨立便條小方塊） -->
+      <section class="bento-rules sticker-card p-5 space-y-3">
+        <div class="flex items-center gap-2">
+          <span class="font-en text-[10px] font-extrabold text-white px-2 py-0.5 rounded-full" style="background: var(--section-badge-bg);">TIPS</span>
+          <h2 class="font-black text-base t-main">展會捕捉小守則</h2>
+        </div>
+        <div class="soft-box border-2 border-dashed rounded-2xl p-3.5 text-xs t-body space-y-2 font-medium leading-relaxed flex-1 flex flex-col justify-center">
           <p>• 合照貼貼大歡迎，請輕輕拍打餵食！</p>
           <p>• 拍照前歡迎先揮揮手打招呼，一起比讚拍照！</p>
         </div>
-      </div>
-    </section>
+      </section>
+
+    </div>
 
   </main>
 
@@ -2439,6 +2565,8 @@
       `;
     }
 
+    const wideBentoQuery = window.matchMedia('(min-width: 640px)');
+
     function renderLeaderboard() {
       const top10 = allLeaderboardItems.slice(0, 10);
       if (top10.length === 0) {
@@ -2447,7 +2575,8 @@
         return;
       }
 
-      if (top10.length > 3) {
+      const collapsedLimit = wideBentoQuery.matches ? 6 : 3;
+      if (top10.length > collapsedLimit) {
         toggleRankBtn.classList.remove('hidden');
         toggleRankBtn.innerText = showAllTop10 ? '收合榜單 ▴' : `展開完整 TOP ${top10.length} ▾`;
       } else {
@@ -2460,7 +2589,7 @@
         'bg-[#94A3B8] text-white',
         'bg-[#D97706] text-white'
       ];
-      const visibleList = showAllTop10 ? top10 : top10.slice(0, 3);
+      const visibleList = showAllTop10 ? top10 : top10.slice(0, collapsedLimit);
 
       leaderboardList.innerHTML = visibleList.map((item, idx) => {
         const isMe = Boolean(myKey && item.key === myKey);
@@ -2478,6 +2607,10 @@
           </div>
         `;
       }).join('');
+    }
+
+    if (wideBentoQuery.addEventListener) {
+      wideBentoQuery.addEventListener('change', renderLeaderboard);
     }
 
     toggleRankBtn.addEventListener('click', () => {
