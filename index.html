@@ -638,11 +638,14 @@
       display: none !important;
     }
 
-    /* 橫向／寬螢幕 Bento 手帳拼貼方塊排版（手機橫放 >= 640px、平板、電腦） */
+    /* 橫向／寬螢幕 Bento 手帳拼貼方塊排版（手機橫放 640–839px 兩欄寬敞版；寬橫向／平板／電腦 >= 840px 三區拼貼版） */
     .bento-grid {
       display: grid;
       grid-template-columns: minmax(0, 1fr);
       gap: 1.25rem;
+    }
+    .bento-grid > .bento-events {
+      margin-top: 0.85rem;
     }
     .bento-links-grid {
       display: grid;
@@ -661,29 +664,64 @@
       }
       .bento-grid {
         grid-template-columns: repeat(12, minmax(0, 1fr));
-        gap: 1.15rem;
+        gap: 1rem;
         align-items: stretch;
       }
+      /* 第 1 列：名片（6格）＋ 抱抱圖鑑簽到（6格） */
       .bento-grid > .bento-hero {
         grid-column: span 6 / span 6;
+        order: 1;
         margin-top: 0;
+        padding: 1rem 1.1rem;
+        padding-top: 1.35rem;
         display: flex;
         flex-direction: column;
         justify-content: space-between;
       }
       .bento-grid > .bento-hug {
         grid-column: span 6 / span 6;
+        order: 2;
+        padding: 1rem 1.1rem;
         display: flex;
         flex-direction: column;
         justify-content: space-between;
       }
-      .bento-grid > .bento-rank {
-        grid-column: span 5 / span 5;
-        display: flex;
-        flex-direction: column;
+      /* 手機橫放（640–839px）緊湊微調：保留完整字距、不擠壓頭貼與輸入欄 */
+      .bento-hero #heroAvatarWrap {
+        width: 4.75rem;
+        height: 4.75rem;
       }
+      .bento-hero #heroCornerSticker {
+        width: 4rem;
+        height: 4rem;
+        top: -1.35rem;
+        right: -0.35rem;
+      }
+      .bento-hug .reaction-box {
+        width: 3rem;
+        height: 3rem;
+      }
+      .bento-hug .reaction-box img {
+        width: 2.4rem;
+        height: 2.4rem;
+      }
+      .bento-hug .hug-btn {
+        padding-left: 0.75rem;
+        padding-right: 0.75rem;
+      }
+      .bento-hug #nicknameInput {
+        padding-left: 0.65rem;
+        padding-right: 0.65rem;
+      }
+      .bento-hug #saveNameBtn {
+        padding-left: 0.65rem;
+        padding-right: 0.65rem;
+      }
+
+      /* 手機橫放（640–839px）第 2 列：社群傳送門獨佔滿版，2×2 大方塊完全不截字 */
       .bento-grid > .bento-links {
-        grid-column: span 7 / span 7;
+        grid-column: span 12 / span 12;
+        order: 3;
         display: flex;
         flex-direction: column;
       }
@@ -695,14 +733,22 @@
       .bento-links-grid > .bento-link-featured {
         grid-column: span 2 / span 2;
       }
+      /* 補回隱藏橫滑容器的 5px 陰影留白，讓 X 卡片與旁邊卡片等高切齊 */
+      .bento-links-grid > .secret-slider {
+        height: calc(100% + 5px);
+        align-items: stretch;
+      }
       /* 橫向小方塊社群卡：上圖示＋下文字的可愛 Bento 卡片樣式 */
       .bento-links-grid .bento-tile-link {
         flex-direction: column;
         align-items: stretch;
         justify-content: space-between;
-        gap: 0.7rem;
+        gap: 0.65rem;
         padding: 0.85rem 0.95rem;
         height: 100%;
+      }
+      .bento-links-grid > .secret-slider > .bento-tile-link {
+        height: auto;
       }
       .bento-links-grid .bento-tile-link .bento-tile-top {
         display: flex;
@@ -720,27 +766,119 @@
         display: flex;
         flex-direction: column;
         align-items: flex-start;
-        gap: 0.65rem;
+        gap: 0.6rem;
         width: 100%;
         min-width: 0;
       }
-      .bento-grid > .bento-events {
-        grid-column: span 8 / span 8;
+
+      /* 手機橫放（640–839px）第 3 列：TOP 10（6格）＋ 出沒行程（6格），頂部留白避開裝飾貼紙 */
+      .bento-grid > .bento-rank {
+        grid-column: span 6 / span 6;
+        order: 4;
+        margin-top: 0.9rem;
+        padding: 1rem 1.1rem;
+        display: flex;
+        flex-direction: column;
       }
+      .bento-grid > .bento-events {
+        grid-column: span 6 / span 6;
+        order: 5;
+        margin-top: 0.9rem;
+        padding: 1rem 1.1rem;
+      }
+      /* 手機橫放（640–839px）第 4 列：展會捕捉小守則滿版雙欄便條條 */
       .bento-grid > .bento-rules {
-        grid-column: span 4 / span 4;
+        grid-column: span 12 / span 12;
+        order: 6;
+        margin-top: 0;
+        padding: 1rem 1.15rem;
         display: flex;
         flex-direction: column;
         justify-content: space-between;
       }
+      .bento-rules .bento-rules-box {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.75rem;
+      }
     }
 
-    @media (min-width: 820px) {
+    @media (min-width: 840px) {
       .bento-grid {
-        gap: 1.35rem;
+        gap: 1.25rem;
+      }
+      .bento-grid > .bento-hero {
+        padding: 1.25rem;
+        padding-top: 1.5rem;
+      }
+      .bento-grid > .bento-hug {
+        padding: 1.25rem;
+      }
+      .bento-hero #heroAvatarWrap {
+        width: 6rem;
+        height: 6rem;
+      }
+      .bento-hero #heroCornerSticker {
+        width: 5rem;
+        height: 5rem;
+        top: -1.75rem;
+        right: -0.75rem;
+      }
+      .bento-hug .reaction-box {
+        width: 3.5rem;
+        height: 3.5rem;
+      }
+      .bento-hug .reaction-box img {
+        width: 3rem;
+        height: 3rem;
+      }
+      .bento-hug .hug-btn {
+        padding-left: 1rem;
+        padding-right: 1rem;
+      }
+      .bento-hug #nicknameInput {
+        padding-left: 0.75rem;
+        padding-right: 0.75rem;
+      }
+      .bento-hug #saveNameBtn {
+        padding-left: 0.875rem;
+        padding-right: 0.875rem;
+      }
+      /* 寬橫向／平板／電腦（>= 840px）：三層經典 Bento（6+6 / 5+7 / 8+4） */
+      .bento-grid > .bento-rank {
+        grid-column: span 5 / span 5;
+        order: 3;
+        margin-top: 0;
+        padding: 1.25rem;
+      }
+      .bento-grid > .bento-links {
+        grid-column: span 7 / span 7;
+        order: 4;
+      }
+      .bento-grid > .bento-events {
+        grid-column: span 8 / span 8;
+        order: 5;
+        margin-top: 0.9rem;
+        padding: 1.25rem;
+      }
+      .bento-events #eventCornerSticker {
+        width: 4rem;
+        height: 4rem;
       }
       .bento-events-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .bento-grid > .bento-rules {
+        grid-column: span 4 / span 4;
+        order: 6;
+        margin-top: 0.9rem;
+        padding: 1.25rem;
+      }
+      .bento-rules .bento-rules-box {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 0.5rem;
       }
     }
 
@@ -894,7 +1032,7 @@
             <input id="nicknameInput"
                    type="text"
                    maxlength="12"
-                   placeholder="輸入暱稱簽到上榜（限填一次）"
+                   placeholder="輸入暱稱上榜（限填一次）"
                    class="nickname-field flex-1 min-w-0 border-2 rounded-xl px-3 py-2 text-xs font-bold outline-none transition" />
             <button id="saveNameBtn"
                     type="button"
@@ -910,13 +1048,13 @@
 
       <!-- 2B. TOP 10 簽到榜獨立方塊 -->
       <section class="bento-rank sticker-card p-4 sm:p-5">
-        <div class="flex items-center justify-between mb-3">
-          <span class="font-black text-xs t-main flex items-center gap-1.5">
-            <span class="bg-[#FEF3C7] text-[#B45309] border border-[#FCD34D] px-1.5 py-0.5 rounded-md font-en text-[10px]">TOP 10</span>
-            <span>龍龍貼貼簽到榜</span>
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <span class="font-black text-xs t-main flex items-center gap-1.5 min-w-0">
+            <span class="bg-[#FEF3C7] text-[#B45309] border border-[#FCD34D] px-1.5 py-0.5 rounded-md font-en text-[10px] whitespace-nowrap shrink-0">TOP 10</span>
+            <span class="whitespace-nowrap truncate">龍龍貼貼簽到榜</span>
           </span>
-          <button id="toggleRankBtn" type="button" class="text-[11px] font-bold t-brand hover:underline hidden cursor-pointer">
-            展開全部
+          <button id="toggleRankBtn" type="button" class="text-[11px] font-bold t-brand hover:underline hidden cursor-pointer whitespace-nowrap shrink-0">
+            完整榜單 ▾
           </button>
         </div>
         <div id="leaderboardList" class="space-y-2 text-xs">
@@ -1011,7 +1149,7 @@
           </a>
 
           <!-- X (Twitter)：外觀完全看不出來，往左滑動才會出現「裏推（騙人的）」 -->
-          <div id="secretXSlider" class="secret-slider min-w-0 h-full">
+          <div id="secretXSlider" class="secret-slider min-w-0">
             <!-- 第 1 張：正常 X 本體 -->
             <a href="https://x.com/monodragon_0412" target="_blank" rel="noopener noreferrer"
                class="secret-slide-item bento-tile-link sticker-link p-3.5 flex items-center justify-between group">
@@ -1069,11 +1207,11 @@
              width="64"
              height="64"
              onerror="this.style.display='none'"
-             class="die-cut-sticker absolute -top-7 right-3 w-16 h-16 object-contain -rotate-6 pointer-events-none" />
+             class="die-cut-sticker absolute -top-6 right-3 w-14 h-14 object-contain -rotate-6 pointer-events-none" />
 
         <div class="flex items-center gap-2 mb-3">
-          <span class="font-en text-[10px] font-extrabold bg-[#F97316] text-white px-2 py-0.5 rounded-full">NEXT</span>
-          <h2 class="font-black text-base t-main">接下來會去哪裡</h2>
+          <span class="font-en text-[10px] font-extrabold bg-[#F97316] text-white px-2 py-0.5 rounded-full whitespace-nowrap shrink-0">NEXT</span>
+          <h2 class="font-black text-base t-main whitespace-nowrap">接下來會去哪裡</h2>
         </div>
         <div id="eventList" class="bento-events-grid">
           <div class="text-xs t-muted py-2">正在讀取最新出沒行程...</div>
@@ -1083,10 +1221,10 @@
       <!-- 4B. 展會捕捉小守則（獨立便條小方塊） -->
       <section class="bento-rules sticker-card p-5 space-y-3">
         <div class="flex items-center gap-2">
-          <span class="font-en text-[10px] font-extrabold text-white px-2 py-0.5 rounded-full" style="background: var(--section-badge-bg);">TIPS</span>
-          <h2 class="font-black text-base t-main">展會捕捉小守則</h2>
+          <span class="font-en text-[10px] font-extrabold text-white px-2 py-0.5 rounded-full whitespace-nowrap shrink-0" style="background: var(--section-badge-bg);">TIPS</span>
+          <h2 class="font-black text-base t-main whitespace-nowrap">展會捕捉小守則</h2>
         </div>
-        <div class="soft-box border-2 border-dashed rounded-2xl p-3.5 text-xs t-body space-y-2 font-medium leading-relaxed flex-1 flex flex-col justify-center">
+        <div class="bento-rules-box soft-box border-2 border-dashed rounded-2xl p-3.5 text-xs t-body gap-2 font-medium leading-relaxed flex-1 flex flex-col justify-center">
           <p>• 合照貼貼大歡迎，請輕輕拍打餵食！</p>
           <p>• 拍照前歡迎先揮揮手打招呼，一起比讚拍照！</p>
         </div>
@@ -2019,7 +2157,7 @@
       const collapsedLimit = wideBentoQuery.matches ? 6 : 3;
       if (top10.length > collapsedLimit) {
         toggleRankBtn.classList.remove('hidden');
-        toggleRankBtn.innerText = showAllTop10 ? '收合榜單 ▴' : `展開完整 TOP ${top10.length} ▾`;
+        toggleRankBtn.innerText = showAllTop10 ? '收合 ▴' : '完整榜單 ▾';
       } else {
         toggleRankBtn.classList.add('hidden');
       }
